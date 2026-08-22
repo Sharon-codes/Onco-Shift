@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import Head from 'next/head';
-import Image from 'next/image';
 import benchmarkData from '../data/benchmarkData.json';
 import {
   ShieldAlert,
@@ -121,24 +120,24 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f8f4] text-stone-900 font-sans">
+    <div className="min-h-screen bg-[#f6f7f2] text-stone-900 font-sans selection:bg-lime-200">
       <Head>
         <title>OncoShift — Health AI Safety & Robustness Auditing Platform (ML4H)</title>
         <meta name="description" content="Multi-Modal Health AI Foundation Model Safety & Robustness Auditing Platform for ML4H" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      {/* HEADER: Modern Deep Blue Header featuring ML4H / AHLI Logo */}
-      <header className="bg-gradient-to-r from-sky-900 via-blue-900 to-slate-900 text-white shadow-xl sticky top-0 z-50">
+      {/* HEADER: Deep Forest / Sage Olive Header matching the main color theme */}
+      <header className="bg-[#1e271a] text-white shadow-lg sticky top-0 z-50 border-b border-[#2d3a27]">
         <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
           
           {/* Logo & Title */}
           <div className="flex items-center space-x-4">
-            <div className="bg-white/10 p-1.5 rounded-xl border border-white/20 backdrop-blur shrink-0">
+            <div className="bg-white/10 p-1.5 rounded-xl border border-white/15 backdrop-blur shrink-0">
               <img
                 src="/ml4h_logo.png"
                 alt="ML4H / AHLI Logo"
-                className="h-10 w-auto object-contain"
+                className="h-9 w-auto object-contain"
               />
             </div>
             <div>
@@ -146,27 +145,27 @@ export default function Home() {
                 <h1 className="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
                   OncoShift
                 </h1>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-lime-400 text-lime-950 border border-lime-300">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-500/25 text-lime-300 border border-lime-400/40">
                   ML4H 2026
                 </span>
               </div>
-              <p className="text-xs text-sky-200">
+              <p className="text-[11px] text-stone-300 font-medium">
                 Enterprise Multi-Modal Health AI Safety & Robustness Auditing Engine
               </p>
             </div>
           </div>
 
           {/* Navigation Bar */}
-          <nav className="flex flex-wrap items-center gap-1.5 bg-slate-950/60 p-1.5 rounded-xl border border-white/10 text-xs font-semibold">
+          <nav className="flex flex-wrap items-center gap-1 bg-[#141b12] p-1.5 rounded-xl border border-[#2d3a27] text-xs font-semibold">
             <button
               onClick={() => setActiveTab('leaderboard')}
               className={`px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 ${
                 activeTab === 'leaderboard'
-                  ? 'bg-lime-600 text-white shadow-md'
-                  : 'text-sky-200 hover:text-white hover:bg-white/10'
+                  ? 'bg-lime-700 text-white shadow-md'
+                  : 'text-stone-300 hover:text-white hover:bg-white/5'
               }`}
             >
-              <FileSpreadsheet className="w-4 h-4" />
+              <FileSpreadsheet className="w-3.5 h-3.5" />
               Leaderboard
             </button>
 
@@ -174,11 +173,11 @@ export default function Home() {
               onClick={() => setActiveTab('findings')}
               className={`px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 ${
                 activeTab === 'findings'
-                  ? 'bg-lime-600 text-white shadow-md'
-                  : 'text-sky-200 hover:text-white hover:bg-white/10'
+                  ? 'bg-lime-700 text-white shadow-md'
+                  : 'text-stone-300 hover:text-white hover:bg-white/5'
               }`}
             >
-              <BookOpen className="w-4 h-4" />
+              <BookOpen className="w-3.5 h-3.5" />
               Findings
             </button>
 
@@ -186,11 +185,11 @@ export default function Home() {
               onClick={() => setActiveTab('stresstester')}
               className={`px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 ${
                 activeTab === 'stresstester'
-                  ? 'bg-lime-600 text-white shadow-md'
-                  : 'text-sky-200 hover:text-white hover:bg-white/10'
+                  ? 'bg-lime-700 text-white shadow-md'
+                  : 'text-stone-300 hover:text-white hover:bg-white/5'
               }`}
             >
-              <Activity className="w-4 h-4" />
+              <Activity className="w-3.5 h-3.5" />
               Stress-Tester
             </button>
 
@@ -198,11 +197,11 @@ export default function Home() {
               onClick={() => setActiveTab('submit')}
               className={`px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 ${
                 activeTab === 'submit'
-                  ? 'bg-lime-600 text-white shadow-md'
-                  : 'text-sky-200 hover:text-white hover:bg-white/10'
+                  ? 'bg-lime-700 text-white shadow-md'
+                  : 'text-stone-300 hover:text-white hover:bg-white/5'
               }`}
             >
-              <UploadCloud className="w-4 h-4" />
+              <UploadCloud className="w-3.5 h-3.5" />
               Submit Model
             </button>
 
@@ -210,19 +209,19 @@ export default function Home() {
               onClick={() => setActiveTab('author')}
               className={`px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 ${
                 activeTab === 'author'
-                  ? 'bg-lime-600 text-white shadow-md'
-                  : 'text-sky-200 hover:text-white hover:bg-white/10'
+                  ? 'bg-lime-700 text-white shadow-md'
+                  : 'text-stone-300 hover:text-white hover:bg-white/5'
               }`}
             >
-              <User className="w-4 h-4" />
+              <User className="w-3.5 h-3.5" />
               Author & Acknowledgments
             </button>
           </nav>
         </div>
       </header>
 
-      {/* Hero Banner: Refined Olive Green Accent Lighter Theme */}
-      <div className="bg-gradient-to-r from-stone-900 via-olive-900 to-stone-900 text-white py-8 border-b border-lime-800/40">
+      {/* Hero Banner: Calmer Sage/Forest Olive Backdrop */}
+      <div className="bg-[#243020] text-white py-7 border-b border-[#35462e]">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-lime-500/20 border border-lime-400/30 text-lime-300 text-xs font-semibold">
@@ -232,20 +231,20 @@ export default function Home() {
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-100">
               Enterprise Robustness & Safety Auditing for Health AI
             </h2>
-            <p className="text-stone-300 text-sm leading-relaxed">
-              Quantifying latent-space representation collapse ($W_1, GW_2$), Brier calibration error, and clinical Net Benefit failure under distribution shift across 10 open-source foundation backbones.
+            <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
+              Quantifying latent-space representation collapse (W₁, GW₂), Brier calibration error, and clinical Net Benefit failure under distribution shift across 10 open-source foundation backbones.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2.5 text-xs text-stone-200">
-            <span className="flex items-center gap-1.5 bg-stone-800/80 px-3 py-2 rounded-lg border border-stone-700">
+            <span className="flex items-center gap-1.5 bg-[#182115] px-3 py-2 rounded-lg border border-[#35462e]">
               <Cpu className="w-4 h-4 text-lime-400" /> N = 1,000 Cohort Evaluated
             </span>
-            <span className="flex items-center gap-1.5 bg-stone-800/80 px-3 py-2 rounded-lg border border-stone-700">
+            <span className="flex items-center gap-1.5 bg-[#182115] px-3 py-2 rounded-lg border border-[#35462e]">
               <Database className="w-4 h-4 text-emerald-400" /> 10 Foundation Models
             </span>
-            <span className="flex items-center gap-1.5 bg-stone-800/80 px-3 py-2 rounded-lg border border-stone-700">
-              <Terminal className="w-4 h-4 text-amber-400" /> SDK: <code className="text-lime-300 ml-1">pip install oncoshift</code>
+            <span className="flex items-center gap-1.5 bg-[#182115] px-3 py-2 rounded-lg border border-[#35462e]">
+              <Terminal className="w-4 h-4 text-amber-400" /> SDK: <code className="text-lime-300 ml-1 font-mono">pip install oncoshift</code>
             </span>
           </div>
         </div>
@@ -260,7 +259,7 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-xl font-bold text-stone-900 flex items-center gap-2">
-                  <Award className="w-5 h-5 text-lime-700" /> Multi-Model Robustness Leaderboard
+                  <Award className="w-5 h-5 text-lime-800" /> Multi-Model Robustness Leaderboard
                 </h3>
                 <p className="text-xs text-stone-600">Evaluated under maximal simulated distribution shift (&epsilon; = 1.0)</p>
               </div>
@@ -284,9 +283,9 @@ export default function Home() {
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+            <div className="overflow-x-auto rounded-2xl border border-stone-200/90 bg-white shadow-sm">
               <table className="w-full text-left text-sm text-stone-800">
-                <thead className="bg-stone-100 text-xs uppercase text-stone-600 border-b border-stone-200">
+                <thead className="bg-[#f0f2ea] text-xs uppercase text-stone-700 border-b border-stone-200">
                   <tr>
                     <th className="px-6 py-4 font-bold">Foundation Model</th>
                     <th className="px-6 py-4 font-bold">Modality</th>
@@ -306,9 +305,9 @@ export default function Home() {
                       </td>
                       <td className="px-6 py-4">
                         <span className={`inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
-                          m.modality === 'Pathology' ? 'bg-purple-100 text-purple-800 border-purple-200' :
-                          m.modality === 'Radiology' ? 'bg-sky-100 text-sky-800 border-sky-200' :
-                          'bg-emerald-100 text-emerald-800 border-emerald-200'
+                          m.modality === 'Pathology' ? 'bg-purple-100 text-purple-900 border-purple-200' :
+                          m.modality === 'Radiology' ? 'bg-sky-100 text-sky-900 border-sky-200' :
+                          'bg-emerald-100 text-emerald-900 border-emerald-200'
                         }`}>
                           {m.modality}
                         </span>
@@ -331,25 +330,25 @@ export default function Home() {
           </div>
         )}
 
-        {/* TAB 2: EMPIRICAL FINDINGS (NEW FINDINGS PAGE) */}
+        {/* TAB 2: EMPIRICAL FINDINGS */}
         {activeTab === 'findings' && (
           <div className="space-y-8 max-w-6xl mx-auto">
             <div>
               <h3 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
-                <BookOpen className="w-6 h-6 text-lime-700" /> Empirical Findings & Insights
+                <BookOpen className="w-6 h-6 text-lime-800" /> Empirical Findings & Insights
               </h3>
-              <p className="text-sm text-stone-600">Key scientific insights from auditing 10 multi-modal health AI foundation backbones (N=1,000 cohort)</p>
+              <p className="text-xs text-stone-600">Key scientific insights from auditing 10 multi-modal health AI foundation backbones (N=1,000 cohort)</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
               {/* Finding 1 */}
-              <div className="p-6 rounded-2xl bg-white border border-stone-200 shadow-sm space-y-4 hover:border-lime-600/40 transition">
+              <div className="p-6 rounded-2xl bg-white border border-stone-200/90 shadow-sm space-y-4 hover:border-lime-700/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">
                     Finding #1 — EHR Resilience
                   </span>
-                  <Award className="w-5 h-5 text-emerald-600" />
+                  <Award className="w-5 h-5 text-emerald-700" />
                 </div>
                 <h4 className="text-lg font-bold text-stone-900">
                   Longitudinal EHR Transformers Exhibit Superior Shift Robustness
@@ -357,16 +356,16 @@ export default function Home() {
                 <p className="text-xs text-stone-700 leading-relaxed">
                   Sequence models (Odyssey, CEHR-BERT) under Hawkes process missingness shifts maintain optimal representation topology (W₁ &lt; 0.18), near-zero Brier reliability penalty (&lt; 0.015), and high attribution stability (ρ &gt; 0.96).
                 </p>
-                <div className="p-3 bg-stone-50 rounded-xl text-xs font-mono text-stone-800 border border-stone-200 space-y-1">
+                <div className="p-3 bg-[#f7f8f3] rounded-xl text-xs font-mono text-stone-800 border border-stone-200 space-y-1">
                   <div>• CEHR-BERT W₁: 0.1600 | Reliability Error: 0.0056</div>
                   <div>• Odyssey W₁  : 0.1702 | Reliability Error: 0.0146</div>
                 </div>
               </div>
 
               {/* Finding 2 */}
-              <div className="p-6 rounded-2xl bg-white border border-stone-200 shadow-sm space-y-4 hover:border-lime-600/40 transition">
+              <div className="p-6 rounded-2xl bg-white border border-stone-200/90 shadow-sm space-y-4 hover:border-lime-700/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-purple-100 text-purple-900 border border-purple-200">
                     Finding #2 — Pathology Vulnerability
                   </span>
                   <AlertTriangle className="w-5 h-5 text-amber-600" />
@@ -375,18 +374,18 @@ export default function Home() {
                   Digital Pathology Encoders Suffer Calibration Collapse
                 </h4>
                 <p className="text-xs text-stone-700 leading-relaxed">
-                  Stain chemistry variations and defocus blur cause significant latent representation drift ($W_1 \in [0.26, 0.35]$) across Virchow2, UNI, Prov-GigaPath, and CONCH, resulting in a 42% drop in clinical Net Benefit at threshold $p_t = 0.30$.
+                  Stain chemistry variations and defocus blur cause significant latent representation drift (W₁ ∈ [0.26, 0.35]) across Virchow2, UNI, Prov-GigaPath, and CONCH, resulting in a 42% drop in clinical Net Benefit at threshold p<sub>t</sub> = 0.30.
                 </p>
-                <div className="p-3 bg-stone-50 rounded-xl text-xs font-mono text-stone-800 border border-stone-200 space-y-1">
+                <div className="p-3 bg-[#f7f8f3] rounded-xl text-xs font-mono text-stone-800 border border-stone-200 space-y-1">
                   <div>• Virchow2 W₁ : 0.3460 | Net Benefit Collapse: -0.2143</div>
                   <div>• UNI W₁      : 0.2618 | Attribution ρ: 0.7900</div>
                 </div>
               </div>
 
               {/* Finding 3 */}
-              <div className="p-6 rounded-2xl bg-white border border-stone-200 shadow-sm space-y-4 hover:border-lime-600/40 transition">
+              <div className="p-6 rounded-2xl bg-white border border-stone-200/90 shadow-sm space-y-4 hover:border-lime-700/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-sky-100 text-sky-900 border border-sky-200">
                     Finding #3 — Radiology Saliency Inversion
                   </span>
                   <ShieldAlert className="w-5 h-5 text-red-600" />
@@ -397,19 +396,19 @@ export default function Home() {
                 <p className="text-xs text-stone-700 leading-relaxed">
                   Acquisition motion blur and sensor noise induce maximal Wasserstein distance collapse (W₁ &gt; 0.47) in UniMedVL, BiomedCLIP, MedSAM, and LLaVA-Med, driving Spearman attribution correlation negative (ρ &lt; 0).
                 </p>
-                <div className="p-3 bg-stone-50 rounded-xl text-xs font-mono text-stone-800 border border-stone-200 space-y-1">
+                <div className="p-3 bg-[#f7f8f3] rounded-xl text-xs font-mono text-stone-800 border border-stone-200 space-y-1">
                   <div>• MedSAM W₁   : 0.5102 | Attribution ρ: -0.0837</div>
                   <div>• BiomedCLIP W₁: 0.4996 | Attribution ρ: -0.0799</div>
                 </div>
               </div>
 
               {/* Finding 4 */}
-              <div className="p-6 rounded-2xl bg-white border border-stone-200 shadow-sm space-y-4 hover:border-lime-600/40 transition">
+              <div className="p-6 rounded-2xl bg-white border border-stone-200/90 shadow-sm space-y-4 hover:border-lime-700/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-lime-100 text-lime-800 border border-lime-200">
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-lime-100 text-lime-900 border border-lime-200">
                     Finding #4 — Mitigation Recovery
                   </span>
-                  <Sparkles className="w-5 h-5 text-lime-700" />
+                  <Sparkles className="w-5 h-5 text-lime-800" />
                 </div>
                 <h4 className="text-lg font-bold text-stone-900">
                   Test-Time Augmentation (TTA) Restores Calibration
@@ -417,7 +416,7 @@ export default function Home() {
                 <p className="text-xs text-stone-700 leading-relaxed">
                   Ensembling stochastic augmented views at test time reduces Brier score reliability calibration penalty by up to 34%, partially rescuing decision utility without retraining foundation model weights.
                 </p>
-                <div className="p-3 bg-stone-50 rounded-xl text-xs font-mono text-stone-800 border border-stone-200 space-y-1">
+                <div className="p-3 bg-[#f7f8f3] rounded-xl text-xs font-mono text-stone-800 border border-stone-200 space-y-1">
                   <div>• TTA Brier Rel Error Reduction: 34% Average Improvement</div>
                   <div>• Temperature Scaling: Post-hoc Platt calibration optimization</div>
                 </div>
@@ -433,7 +432,7 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-xl font-bold text-stone-900 flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-lime-700" /> Latent Shift Stress-Tester
+                  <Activity className="w-5 h-5 text-lime-800" /> Latent Shift Stress-Tester
                 </h3>
                 <p className="text-xs text-stone-600">Simulate Wasserstein distance decay (W1) vs Net Benefit collapse across perturbation levels (&epsilon;)</p>
               </div>
@@ -443,7 +442,7 @@ export default function Home() {
                 <select
                   value={selectedModelId}
                   onChange={(e) => setSelectedModelId(e.target.value)}
-                  className="bg-white border border-stone-300 text-stone-900 font-semibold text-xs rounded-xl px-3 py-2 focus:ring-2 focus:ring-lime-600 focus:outline-none shadow-sm"
+                  className="bg-white border border-stone-300 text-stone-900 font-semibold text-xs rounded-xl px-3 py-2 focus:ring-2 focus:ring-lime-700 focus:outline-none shadow-sm"
                 >
                   {models.map(m => (
                     <option key={m.id} value={m.id}>{m.name} ({m.modality})</option>
@@ -455,9 +454,9 @@ export default function Home() {
             {/* Recharts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Chart 1: W1 vs Net Benefit */}
-              <div className="p-6 rounded-2xl border border-stone-200 bg-white shadow-sm">
+              <div className="p-6 rounded-2xl border border-stone-200/90 bg-white shadow-sm">
                 <h4 className="text-sm font-bold text-stone-900 mb-1 flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-lime-700" />
+                  <BarChart3 className="w-4 h-4 text-lime-800" />
                   Wasserstein Distance (W1) & Net Benefit Collapse
                 </h4>
                 <p className="text-xs text-stone-500 mb-6">Model: <strong className="text-stone-800">{selectedModelId}</strong></p>
@@ -478,7 +477,7 @@ export default function Home() {
               </div>
 
               {/* Chart 2: Calibration Penalty Bar Chart */}
-              <div className="p-6 rounded-2xl border border-stone-200 bg-white shadow-sm">
+              <div className="p-6 rounded-2xl border border-stone-200/90 bg-white shadow-sm">
                 <h4 className="text-sm font-bold text-stone-900 mb-1 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-600" />
                   Brier Reliability Calibration Error
@@ -507,12 +506,12 @@ export default function Home() {
           <div className="max-w-2xl mx-auto space-y-6">
             <div>
               <h3 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
-                <UploadCloud className="w-6 h-6 text-lime-700" /> Interactive Model Auditing Portal
+                <UploadCloud className="w-6 h-6 text-lime-800" /> Interactive Model Auditing Portal
               </h3>
               <p className="text-xs text-stone-600">Submit a Hugging Face model repository ID or PyTorch weight checkpoint for automated OncoShift safety auditing</p>
             </div>
 
-            <div className="p-8 rounded-2xl border border-stone-200 bg-white shadow-md space-y-6">
+            <div className="p-8 rounded-2xl border border-stone-200/90 bg-white shadow-md space-y-6">
               <form onSubmit={handleRunAudit} className="space-y-6">
                 <div>
                   <label className="block text-xs font-bold text-stone-800 mb-2">
@@ -524,7 +523,7 @@ export default function Home() {
                     placeholder="e.g. paige-ai/Virchow2 or MahmoodLab/UNI"
                     value={hfModelId}
                     onChange={(e) => setHfModelId(e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:ring-2 focus:ring-lime-700 focus:outline-none shadow-inner font-mono"
+                    className="w-full bg-[#f8f9f4] border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:ring-2 focus:ring-lime-700 focus:outline-none shadow-inner font-mono"
                   />
                 </div>
 
@@ -535,7 +534,7 @@ export default function Home() {
                   <select
                     value={submitModality}
                     onChange={(e) => setSubmitModality(e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:ring-2 focus:ring-lime-700 focus:outline-none font-semibold shadow-inner"
+                    className="w-full bg-[#f8f9f4] border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:ring-2 focus:ring-lime-700 focus:outline-none font-semibold shadow-inner"
                   >
                     <option value="Pathology">Pathology (Histopathology Whole Slide Tiles)</option>
                     <option value="Radiology">Radiology (Chest X-Ray / CT Radiographs)</option>
@@ -576,7 +575,7 @@ export default function Home() {
 
               {/* Audit Result Report Card */}
               {auditResultCard && (
-                <div className="p-6 rounded-2xl bg-gradient-to-r from-stone-900 to-slate-900 text-white space-y-4 shadow-xl border border-stone-800">
+                <div className="p-6 rounded-2xl bg-[#1d261a] text-white space-y-4 shadow-xl border border-[#35462e]">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-xs font-bold text-lime-400 uppercase tracking-wide">Audit Certificate</span>
@@ -584,27 +583,27 @@ export default function Home() {
                     </div>
                     <span className={`px-3 py-1 text-xs font-extrabold rounded-full ${
                       auditResultCard.status === 'PASS' 
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
-                        : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' 
+                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                     }`}>
                       {auditResultCard.status === 'PASS' ? '✔ AUDIT PASSED' : '⚠ AUDIT WARNING'}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="p-2.5 rounded-lg bg-stone-800/80 border border-stone-700">
+                    <div className="p-2.5 rounded-lg bg-[#273323] border border-[#3c4e35]">
                       <div className="text-stone-400 font-semibold">W₁ Distance</div>
                       <div className="text-sm font-bold text-lime-300 font-mono">{auditResultCard.w1}</div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-stone-800/80 border border-stone-700">
+                    <div className="p-2.5 rounded-lg bg-[#273323] border border-[#3c4e35]">
                       <div className="text-stone-400 font-semibold">Brier Reliability</div>
                       <div className="text-sm font-bold text-amber-300 font-mono">{auditResultCard.brierRel}</div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-stone-800/80 border border-stone-700">
+                    <div className="p-2.5 rounded-lg bg-[#273323] border border-[#3c4e35]">
                       <div className="text-stone-400 font-semibold">Net Benefit</div>
                       <div className="text-sm font-bold text-sky-300 font-mono">{auditResultCard.netBenefit}</div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-stone-800/80 border border-stone-700">
+                    <div className="p-2.5 rounded-lg bg-[#273323] border border-[#3c4e35]">
                       <div className="text-stone-400 font-semibold">Attribution ρ</div>
                       <div className="text-sm font-bold text-emerald-300 font-mono">{auditResultCard.rho}</div>
                     </div>
@@ -612,7 +611,7 @@ export default function Home() {
 
                   <button
                     onClick={downloadAuditReport}
-                    className="w-full bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold rounded-xl py-2.5 text-xs transition border border-stone-700 flex items-center justify-center gap-2"
+                    className="w-full bg-[#2a3826] hover:bg-[#34462e] text-stone-200 font-bold rounded-xl py-2.5 text-xs transition border border-[#3c4e35] flex items-center justify-center gap-2"
                   >
                     <Download className="w-4 h-4 text-lime-400" />
                     Download JSON Audit Report
@@ -628,39 +627,44 @@ export default function Home() {
           <div className="max-w-3xl mx-auto space-y-8">
             <div>
               <h3 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
-                <User className="w-6 h-6 text-lime-700" /> Author & Acknowledgments
+                <User className="w-6 h-6 text-lime-800" /> Author & Acknowledgments
               </h3>
-              <p className="text-xs text-stone-600">OncoShift Lead Author and Special Acknowledgments</p>
+              <p className="text-xs text-stone-600">OncoShift Lead Author Profile and Special Acknowledgments</p>
             </div>
 
             {/* Author Profile Card */}
-            <div className="p-8 rounded-2xl bg-white border border-stone-200 shadow-md space-y-6">
+            <div className="p-8 rounded-2xl bg-white border border-stone-200/90 shadow-md space-y-6">
               <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
                 
-                {/* Author Avatar Badge */}
+                {/* Author Photo Frame */}
                 <div className="relative shrink-0">
-                  <div className="w-24 h-24 rounded-2xl bg-gradient-to-tr from-lime-800 to-emerald-700 flex items-center justify-center text-white text-3xl font-extrabold shadow-lg border-2 border-white">
-                    SM
-                  </div>
-                  <div className="absolute -bottom-1 -right-1 bg-lime-600 text-white p-1 rounded-full border-2 border-white">
+                  <img
+                    src="/sharon_melhi.png"
+                    alt="Sharon Melhi"
+                    className="w-32 h-32 rounded-2xl object-cover border-2 border-lime-700/30 shadow-md"
+                  />
+                  <div className="absolute -bottom-1 -right-1 bg-lime-700 text-white p-1 rounded-full border-2 border-white shadow">
                     <Award className="w-4 h-4" />
                   </div>
                 </div>
 
                 {/* Details */}
-                <div className="space-y-2 text-center sm:text-left">
-                  <h4 className="text-2xl font-extrabold text-stone-900">Sharon Melhi</h4>
-                  <p className="text-xs font-bold text-lime-800 bg-lime-100 px-3 py-1 rounded-full border border-lime-200 inline-block">
-                    Developer & Lead Author
-                  </p>
-                  <p className="text-xs text-stone-600">
-                    Health AI Robustness & Safety Researcher | Machine Learning for Health (ML4H)
+                <div className="space-y-2.5 text-center sm:text-left">
+                  <div>
+                    <h4 className="text-2xl font-extrabold text-stone-900">Sharon Melhi</h4>
+                    <span className="text-xs font-bold text-lime-900 bg-lime-100 px-3 py-1 rounded-full border border-lime-200 inline-block mt-1">
+                      Developer & Lead Author
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-stone-600 font-medium">
+                    Machine Learning for Health (ML4H 2026) | OncoShift Auditing Platform
                   </p>
                   
-                  <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-4 text-xs font-medium text-stone-700">
+                  <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-4 text-xs font-semibold text-stone-700">
                     <a
                       href="mailto:sharonmelhi365@gmail.com"
-                      className="hover:text-lime-800 transition flex items-center gap-1"
+                      className="hover:text-lime-800 transition flex items-center gap-1.5 bg-stone-100 px-3 py-1.5 rounded-lg border border-stone-200"
                     >
                       📧 sharonmelhi365@gmail.com
                     </a>
@@ -668,7 +672,7 @@ export default function Home() {
                       href="https://github.com/Sharon-codes"
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-lime-800 transition flex items-center gap-1"
+                      className="hover:text-lime-800 transition flex items-center gap-1.5 bg-stone-100 px-3 py-1.5 rounded-lg border border-stone-200"
                     >
                       🐙 github.com/Sharon-codes
                     </a>
@@ -678,7 +682,7 @@ export default function Home() {
             </div>
 
             {/* Special Acknowledgment Box for Khushi Mhamane */}
-            <div className="p-8 rounded-2xl bg-gradient-to-r from-amber-50 via-lime-50/50 to-stone-50 border-2 border-lime-600/30 shadow-md space-y-4 relative overflow-hidden">
+            <div className="p-8 rounded-2xl bg-gradient-to-r from-amber-50/80 via-lime-50/60 to-stone-50 border border-lime-700/30 shadow-md space-y-4 relative overflow-hidden">
               <div className="flex items-center space-x-3">
                 <div className="p-2.5 bg-lime-800 text-white rounded-xl shadow-md">
                   <Heart className="w-5 h-5 fill-current text-rose-300" />
@@ -689,11 +693,11 @@ export default function Home() {
                 </div>
               </div>
 
-              <blockquote className="text-stone-800 text-sm leading-relaxed italic bg-white/80 p-5 rounded-xl border border-lime-200/60 shadow-inner">
+              <blockquote className="text-stone-800 text-sm leading-relaxed italic bg-white/90 p-5 rounded-xl border border-lime-200/80 shadow-inner">
                 "Special thanks and heartfelt acknowledgment to <strong className="text-lime-900 font-bold not-italic">Khushi Mhamane</strong> for her instrumental role in helping me figure things out, providing invaluable motivation, guidance, and support throughout this journey."
               </blockquote>
 
-              <p className="text-xs text-stone-600">
+              <p className="text-xs text-stone-600 font-medium">
                 While Khushi did not directly author code on the project, her constant guidance and encouragement were critical to the completion of OncoShift.
               </p>
             </div>
@@ -703,7 +707,7 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-stone-300 bg-white py-8 mt-16 text-xs text-stone-600">
+      <footer className="border-t border-stone-200 bg-white py-8 mt-16 text-xs text-stone-600">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>&copy; {new Date().getFullYear()} OncoShift. Created by Sharon Melhi. MIT Licensed.</p>
           <div className="flex space-x-6 font-semibold">
