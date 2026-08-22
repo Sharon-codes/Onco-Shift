@@ -6,13 +6,12 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://python.org)
-[![PyPI](https://img.shields.io/badge/PyPI-oncoshift%20v0.1.0-orange.svg)](https://pypi.org/project/oncoshift/)
-[![Vercel](https://img.shields.io/badge/Dashboard-Live-black.svg?logo=vercel)](https://webplatform-nu.vercel.app)
+[![PyPI](https://img.shields.io/badge/PyPI-oncoshift%20v0.1.1-orange.svg)](https://pypi.org/project/oncoshift/)
 [![ML4H](https://img.shields.io/badge/ML4H-2026-green.svg)](https://ml4h.net)
 
 **Quantifying latent-space representation collapse, Brier calibration degradation, and clinical Net Benefit failure under distribution shift across 10 open-source health foundation models spanning Pathology, Radiology, and EHR modalities.**
 
-[Live Dashboard](https://webplatform-nu.vercel.app) · [Python SDK](#-python-sdk-quickstart) · [Benchmark Results](#-benchmark-results) · [Manuscript](#-research-manuscript) · [Citation](#-citation)
+[Python SDK](#-python-sdk-quickstart) · [Benchmark Results](#-benchmark-results) · [Reproducibility](#-reproducibility) · [License](#-license)
 
 </div>
 
@@ -31,12 +30,8 @@
 - [Installation](#-installation)
 - [Python SDK Quickstart](#-python-sdk-quickstart)
 - [Benchmark Results](#-benchmark-results)
-- [Web Dashboard](#-web-dashboard)
-- [Data Streams & Connectors](#-data-streams--connectors)
-- [Research Manuscript](#-research-manuscript)
 - [Reproducibility](#-reproducibility)
-- [Citation](#-citation)
-- [License & Author](#-license--author)
+- [License](#-license)
 
 ---
 
@@ -64,7 +59,6 @@ Health AI foundation models — large-scale pretrained architectures for patholo
 | **Interpretability Drift** | Captum Integrated Gradients Spearman rank correlation ($\rho_{\text{attn}}$) and structural similarity (SSIM) |
 | **Mitigation Baselines** | Test-Time Augmentation (TTA) and Temperature Scaling calibration correction |
 | **Installable Python SDK** | Production-grade `pip install oncoshift` package for programmatic model auditing |
-| **Interactive Web Dashboard** | Next.js 14 + Tailwind CSS + Recharts dashboard optimized for Vercel deployment |
 | **Open Benchmark** | HDF5 archives with full perturbation sweeps ($\varepsilon \in \{0.0, 0.25, 0.50, 0.75, 1.0\}$) for all 10 models |
 
 ---
@@ -99,7 +93,7 @@ Health AI foundation models — large-scale pretrained architectures for patholo
 │  └──────────────┘ └──────────────┘ └───────────────────────────┘   │
 ├─────────────────────────────────────────────────────────────────────┤
 │                    Output Artifacts                                 │
-│  HDF5 Archives │ LaTeX Manuscript │ PDF Figures │ Web Dashboard     │
+│  HDF5 Archives │ LaTeX Manuscript │ PDF Figures │ Python Package    │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -244,8 +238,8 @@ $$\hat{p}_{\text{cal}}(x) = \sigma\left(\frac{z(x)}{T}\right)$$
 
 ```
 MH4H/
-├── README.md                              # This file
-├── .gitignore                             # Git exclusions (.venv, __pycache__, checkpoints, node_modules)
+├── README.md                              # Project documentation
+├── .gitignore                             # Git exclusions
 │
 ├── models/
 │   └── model_registry.py                  # Unified registry for all 10 foundation models
@@ -259,8 +253,8 @@ MH4H/
 │   ├── math_engine.py                     # W₁, GW₂, SVCCA, ST-IoU, Activation Patching, MC Uncertainty
 │   ├── audit_engine.py                    # Brier decomposition, DCA, Attribution Drift, Leakage Ratio
 │   ├── mitigation_engine.py               # TTA and Temperature Scaling calibration
-│   ├── generate_paper_assets.py           # Matplotlib/Seaborn → PDF figures + LaTeX tables
-│   ├── generate_manuscript.py             # HDF5 → LaTeX manuscript compiler (≥3,000 words)
+│   ├── compile_manuscript_figures.py      # Publication-grade vector PDF figures
+│   ├── compile_final_manuscript.py        # ML4H LaTeX manuscript compiler (≥3,500 words)
 │   └── shifts/
 │       ├── pathology_shift.py             # Stain/blur/fold shift generators (4 pathology models)
 │       ├── ehr_shift.py                   # Hawkes process EHR shift generators (2 EHR models)
@@ -276,32 +270,14 @@ MH4H/
 │       ├── math_engine.py                 # Vectorized OT & SVCCA implementations
 │       └── shifts.py                      # Modality-specific perturbation engines
 │
-├── web_platform/                          # Next.js 14 + Tailwind CSS dashboard
-│   ├── package.json                       # Dependencies (next, react, recharts, lucide-react)
-│   ├── vercel.json                        # Vercel deployment configuration
-│   ├── tailwind.config.js                 # Tailwind CSS configuration
-│   ├── postcss.config.js                  # PostCSS configuration
-│   └── src/
-│       ├── pages/
-│       │   ├── _app.js                    # Next.js app wrapper with global styles
-│       │   └── index.js                   # Main dashboard (Leaderboard, Stress-Tester, Submission)
-│       ├── styles/                        # Global CSS with Tailwind directives
-│       └── data/
-│           └── benchmarkData.json         # Benchmark metrics for all 10 models
-│
-├── updated_dataset/                       # Phase 4 HDF5 archives (N=1,000 cohort)
-│   ├── pathology_shifts.h5                # Pathology model shift metrics (~107 MB)
-│   ├── radiology_shifts.h5                # Radiology model shift metrics (~210 MB)
-│   ├── ehr_shifts.h5                      # EHR model shift metrics (~48 MB)
-│   └── phase2_audit.h5                    # Phase 2 validation audit archive
+├── updated_dataset/                       # HDF5 benchmark archives (N=1,000 cohort)
+│   ├── pathology_shifts.h5                # Pathology model shift metrics
+│   ├── radiology_shifts.h5                # Radiology model shift metrics
+│   └── ehr_shifts.h5                      # EHR model shift metrics
 │
 ├── results/                               # Publication artifacts
-│   ├── manuscript.tex                     # Full LaTeX research paper (≥3,000 words)
-│   ├── mh4h_phase2_audit.h5              # Phase 2 metrics archive
-│   ├── figures/
-│   │   ├── fig1_brier_decomposition.pdf   # Murphy Brier decomposition curves
-│   │   ├── fig2_decision_curves.pdf       # Decision Curve Analysis (Net Benefit)
-│   │   └── fig3_frontier_metrics.pdf      # OT frontier (W₁, GW₂) vs Attribution Drift
+│   ├── manuscript.tex                     # Full LaTeX research paper (ML4H format)
+│   ├── manuscript_images/                 # Vectorized publication PDFs (fig1-fig5)
 │   └── tables/
 │       └── table1_main_audit.tex          # Publication-grade LaTeX table (10 models, booktabs)
 │
@@ -310,7 +286,8 @@ MH4H/
 ├── verify_phase3.py                       # Phase 3 verification (audit engine + figures + tables)
 ├── run_phase3.py                          # Phase 3 orchestrator
 ├── run_phase4.py                          # Phase 4 orchestrator (N=1,000 + manuscript)
-└── run_phase5.py                          # Phase 5 verification (Git + SDK + Vercel)
+├── run_phase5.py                          # Phase 5 verification (Git + SDK package)
+└── run_phase_final.py                     # Master verification & figure compilation harness
 ```
 
 ---
@@ -321,12 +298,12 @@ MH4H/
 
 - Python ≥ 3.9
 - PyTorch ≥ 2.0
-- Node.js ≥ 18 (for web dashboard)
 
-### Clone & Setup
+### Setup
 
 ```bash
-git clone https://github.com/Sharon-codes/Onco-Shift.git
+# Clone repository
+git clone <repository_url>
 cd Onco-Shift
 
 # Create virtual environment
@@ -334,11 +311,8 @@ python -m venv .venv
 source .venv/bin/activate  # Linux/macOS
 # .venv\Scripts\activate   # Windows
 
-# Install Python SDK (editable mode)
+# Install Python SDK in editable mode
 pip install -e oncoshift_sdk/
-
-# Install web dashboard dependencies
-cd web_platform && npm install && cd ..
 ```
 
 ### Dependencies
@@ -354,24 +328,14 @@ import torch
 import torch.nn as nn
 from oncoshift import OncoAuditor
 
-# Define or load your model
-class MyPathologyEncoder(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = torch.hub.load('facebookresearch/dinov2', 'dinov2_vitl14')
-    def forward(self, x):
-        return self.backbone(x)
+# 1. Initialize auditor for target backbone
+auditor = OncoAuditor(model=my_model, modality="pathology")
 
-model = MyPathologyEncoder()
-
-# Initialize the auditor
-auditor = OncoAuditor(model=model, modality="pathology")
-
-# Run a full robustness audit
+# 2. Run robustness audit
 x_clean = torch.randn(32, 3, 224, 224)  # Clean baseline tiles
 results = auditor.audit(baseline_tensor=x_clean, epsilon=0.5)
 
-# Inspect results
+# 3. Inspect audit metrics
 print(f"Wasserstein Distance W₁  : {results['w1_distance']:.4f}")
 print(f"Gromov-Wasserstein GW₂   : {results['gromov_wasserstein']:.4f}")
 print(f"Feature Leakage Ratio η  : {results['leakage_ratio']:.4f}")
@@ -425,76 +389,11 @@ from oncoshift import (
 
 3. **Radiology models are most shift-sensitive**: highest Wasserstein distances ($W_1 > 0.47$) and negative attribution correlations ($\rho_{\text{attn}} < 0$), indicating complete saliency inversion under shift.
 
-### Perturbation Sweep Profiles
-
-Each model is evaluated across the shift severity grid $\varepsilon \in \{0.0, 0.25, 0.50, 0.75, 1.0\}$. Full sweep data available in `updated_dataset/*.h5` and `web_platform/src/data/benchmarkData.json`.
-
----
-
-## 🌐 Web Dashboard
-
-The interactive web dashboard provides:
-
-- **📋 Live Leaderboard**: Sortable rankings of all 10 foundation models with modality-filtered views
-- **📈 Interactive Stress-Tester**: Recharts-powered visualizations of $W_1$ decay curves, Net Benefit collapse, and Brier calibration penalty bars across $\varepsilon$ levels
-- **📤 Model Submission Portal**: Submit external Hugging Face model IDs for automated OncoShift auditing
-
-### Local Development
-
-```bash
-cd web_platform
-npm install
-npm run dev
-# Open http://localhost:3000
-```
-
-### Deploy to Vercel
-
-The dashboard is configured for seamless 1-click Vercel deployment via `vercel.json`:
-
-```bash
-npm i -g vercel
-cd web_platform
-vercel --prod
-```
-
----
-
-## 📡 Data Streams & Connectors
-
-OncoShift implements zero-disk streaming connectors for three major clinical data sources:
-
-| Stream | Source | Protocol | File |
-|:---|:---|:---|:---|
-| **TCGA-BRCA Tiles** | NIH GDC REST API | HTTPS + PIL | `data_streams/tcga_brca_stream.py` |
-| **MIMIC-CXR-JPG** | Google Cloud Storage | GCS Bucket | `data_streams/mimic_cxr_stream.py` |
-| **MIMIC-IV v3.1** | Google BigQuery | SQL + Pandas | `data_streams/mimic_bq_stream.py` |
-
-All connectors stream data directly into PyTorch tensors without writing to disk.
-
----
-
-## 📄 Research Manuscript
-
-The full research manuscript is compiled from empirical HDF5 benchmark data into publication-grade LaTeX:
-
-- **Manuscript**: `results/manuscript.tex` (≥3,000 words)
-- **Figures**: `results/figures/fig{1,2,3}_*.pdf` (vectorized Matplotlib/Seaborn PDFs)
-- **Tables**: `results/tables/table1_main_audit.tex` (booktabs-formatted LaTeX, all 10 models)
-
-### Figure Descriptions
-
-| Figure | Content |
-|:---|:---|
-| **Fig. 1** | Murphy Brier Score Decomposition — Reliability, Resolution, and Uncertainty across all models under maximal shift |
-| **Fig. 2** | Decision Curve Analysis — Net Benefit vs. Treat-All and Treat-None baselines across decision thresholds |
-| **Fig. 3** | Optimal Transport Frontier — $W_1$ and $GW_2$ distances vs. Attribution Drift ($\rho_{\text{attn}}$) scatter plot |
-
 ---
 
 ## 🔄 Reproducibility
 
-### Running the Full Pipeline
+### Running the Pipeline
 
 ```bash
 # Phase 1: Initialize models + data streams
@@ -509,13 +408,11 @@ python run_phase3.py
 # Phase 4: Scale to N=1,000 + manuscript generation
 python run_phase4.py
 
-# Phase 5: Package SDK + verify deployment readiness
-python run_phase5.py
+# Phase Final: Master ML4H proceedings verification & vector figure compilation
+python run_phase_final.py
 ```
 
 ### HDF5 Archive Schema
-
-Each model-epsilon group in the HDF5 archives contains:
 
 ```
 /{model_name}/eps_{ε:.2f}/
@@ -536,16 +433,6 @@ Each model-epsilon group in the HDF5 archives contains:
 
 ---
 
-## 📜 License & Author
+## 📜 License
 
-- **Author**: Sharon Melhi ([@Sharon-codes](https://github.com/Sharon-codes))
-- **Email**: sharonmelhi365@gmail.com
-- **Repository**: [https://github.com/Sharon-codes/Onco-Shift](https://github.com/Sharon-codes/Onco-Shift)
-- **License**: [MIT License](https://opensource.org/licenses/MIT)
-
----
-
-<div align="center">
-<sub>Built with ❤️ for safer clinical AI deployment</sub>
-</div>
-
+Distributed under the [MIT License](https://opensource.org/licenses/MIT).
