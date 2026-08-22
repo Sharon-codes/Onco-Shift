@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Head from 'next/head';
 import benchmarkData from '../data/benchmarkData.json';
 import {
@@ -29,7 +29,12 @@ import {
   GitBranch,
   FileText,
   Zap,
-  Target
+  Target,
+  Sliders,
+  Grid,
+  TrendingUp,
+  Compass,
+  Code
 } from 'lucide-react';
 
 import {
@@ -42,14 +47,19 @@ import {
   Legend,
   ResponsiveContainer,
   BarChart,
-  Bar
+  Bar,
+  AreaChart,
+  Area
 } from 'recharts';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('leaderboard');
   const [selectedModality, setSelectedModality] = useState('All');
-  const [selectedModelId, setSelectedModelId] = useState('Virchow2');
   
+  // Stress Tester State
+  const [selectedModelId, setSelectedModelId] = useState('ALL_MODELS');
+  const [selectedMetric, setSelectedMetric] = useState('w1'); // w1, net_benefit, brier_rel
+
   // Interactive Submit Model Auditor State
   const [hfModelId, setHfModelId] = useState('');
   const [submitModality, setSubmitModality] = useState('Pathology');
@@ -64,7 +74,40 @@ export default function Home() {
     ? models 
     : models.filter(m => m.modality === selectedModality);
 
-  const currentSweepData = sweeps[selectedModelId] || [];
+  const currentSweepData = selectedModelId !== 'ALL_MODELS' 
+    ? (sweeps[selectedModelId] || []) 
+    : [];
+
+  // Color mapping for multi-model comparison
+  const MODEL_COLORS = {
+    'Virchow2': '#8b5cf6',
+    'UNI': '#6366f1',
+    'Prov-GigaPath': '#3b82f6',
+    'CONCH': '#0284c7',
+    'UniMedVL': '#0d9488',
+    'BiomedCLIP': '#059669',
+    'MedSAM': '#16a34a',
+    'LLaVA-Med': '#65a30d',
+    'Odyssey': '#d97706',
+    'CEHR-BERT': '#dc2626'
+  };
+
+  // Build unified comparison sweep dataset across ALL 10 models
+  const comparisonData = useMemo(() => {
+    const epsSteps = [0.0, 0.25, 0.5, 0.75, 1.0];
+    return epsSteps.map(eps => {
+      const point = { eps };
+      models.forEach(m => {
+        const mSweep = sweeps[m.id] || [];
+        const match = mSweep.find(s => Math.abs(s.eps - eps) < 0.01) || {};
+        point[`${m.id}_w1`] = match.w1;
+        point[`${m.id}_brier_rel`] = match.brier_rel;
+        point[`${m.id}_net_benefit`] = match.net_benefit;
+        point[`${m.id}_rho`] = match.rho;
+      });
+      return point;
+    });
+  }, [models, sweeps]);
 
   // Handle Working Model Audit Simulation
   const handleRunAudit = (e) => {
@@ -131,7 +174,7 @@ export default function Home() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      {/* HEADER: Ultra-Sleek, Cool Navbar Only (matching media_1787425208717.png) */}
+      {/* HEADER: Ultra-Sleek Top Navbar Only */}
       <header className="bg-[#182115] text-white sticky top-0 z-50 border-b border-[#293624] shadow-md backdrop-blur-md bg-opacity-95">
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
           
@@ -227,11 +270,11 @@ export default function Home() {
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto px-6 py-8">
         
-        {/* TAB 1: HOME / LEADERBOARD TAB (Rich Hero Intro + Detailed Work Section + Live Leaderboard Table) */}
+        {/* TAB 1: HOME / LEADERBOARD TAB */}
         {activeTab === 'leaderboard' && (
           <div className="space-y-10">
             
-            {/* HERO INTRO BLOCK (Home Page Header Content) */}
+            {/* HERO INTRO BLOCK */}
             <div className="p-8 rounded-3xl bg-[#1e281b] text-white border border-[#2e3e29] shadow-xl relative overflow-hidden space-y-6">
               <div className="absolute right-0 top-0 w-96 h-96 bg-lime-500/10 rounded-full blur-3xl -z-10" />
               
@@ -476,78 +519,244 @@ export default function Home() {
           </div>
         )}
 
-        {/* TAB 3: INTERACTIVE STRESS-TESTER */}
+        {/* TAB 3: ENHANCED INTERACTIVE STRESS-TESTER & MULTI-MODEL COMPARISON */}
         {activeTab === 'stresstester' && (
           <div className="space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
               <div>
-                <h3 className="text-xl font-bold text-stone-900 flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-lime-800" /> Latent Shift Stress-Tester
+                <h3 className="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
+                  <Activity className="w-6 h-6 text-lime-800" /> Latent Shift Stress-Tester & Multi-Model Comparative Suite
                 </h3>
-                <p className="text-xs text-stone-600">Simulate Wasserstein distance decay (W1) vs Net Benefit collapse across perturbation levels (&epsilon;)</p>
+                <p className="text-xs text-stone-600 mt-1">
+                  Simulate & compare Wasserstein decay (W₁), Brier calibration penalty, and Net Benefit collapse across perturbation levels (&epsilon;)
+                </p>
               </div>
 
-              <div className="flex items-center space-x-3">
-                <label className="text-xs font-bold text-stone-700">Select Foundation Model:</label>
-                <select
-                  value={selectedModelId}
-                  onChange={(e) => setSelectedModelId(e.target.value)}
-                  className="bg-white border border-stone-300 text-stone-900 font-semibold text-xs rounded-xl px-3 py-2 focus:ring-2 focus:ring-lime-700 focus:outline-none shadow-sm"
-                >
-                  {models.map(m => (
-                    <option key={m.id} value={m.id}>{m.name} ({m.modality})</option>
-                  ))}
-                </select>
+              {/* Model & Metric Controls */}
+              <div className="flex flex-wrap items-center gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-stone-600 mb-1 uppercase tracking-wider">Evaluation Mode:</label>
+                  <select
+                    value={selectedModelId}
+                    onChange={(e) => setSelectedModelId(e.target.value)}
+                    className="bg-[#f7f8f3] border border-stone-300 text-stone-900 font-bold text-xs rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-lime-700 focus:outline-none shadow-sm"
+                  >
+                    <option value="ALL_MODELS">⚡ Compare ALL 10 Models Side-by-Side</option>
+                    <optgroup label="Pathology Models">
+                      {models.filter(m => m.modality === 'Pathology').map(m => (
+                        <option key={m.id} value={m.id}>{m.name} ({m.modality})</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Radiology Models">
+                      {models.filter(m => m.modality === 'Radiology').map(m => (
+                        <option key={m.id} value={m.id}>{m.name} ({m.modality})</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="EHR Models">
+                      {models.filter(m => m.modality === 'EHR').map(m => (
+                        <option key={m.id} value={m.id}>{m.name} ({m.modality})</option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </div>
+
+                {selectedModelId === 'ALL_MODELS' && (
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-600 mb-1 uppercase tracking-wider">Comparison Metric:</label>
+                    <select
+                      value={selectedMetric}
+                      onChange={(e) => setSelectedMetric(e.target.value)}
+                      className="bg-[#f7f8f3] border border-stone-300 text-stone-900 font-bold text-xs rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-lime-700 focus:outline-none shadow-sm"
+                    >
+                      <option value="w1">Wasserstein Distance (W₁)</option>
+                      <option value="brier_rel">Brier Reliability Penalty</option>
+                      <option value="net_benefit">Net Benefit at pₜ = 0.30</option>
+                      <option value="rho">Attribution Stability (Spearman ρ)</option>
+                    </select>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Recharts Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Chart 1: W1 vs Net Benefit */}
-              <div className="p-6 rounded-2xl border border-stone-200/90 bg-white shadow-sm">
-                <h4 className="text-sm font-bold text-stone-900 mb-1 flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-lime-800" />
-                  Wasserstein Distance (W1) & Net Benefit Collapse
-                </h4>
-                <p className="text-xs text-stone-500 mb-6">Model: <strong className="text-stone-800">{selectedModelId}</strong></p>
+            {/* VIEW A: ALL MODELS SIDE-BY-SIDE COMPARATIVE CHARTS */}
+            {selectedModelId === 'ALL_MODELS' ? (
+              <div className="space-y-8">
+                
+                {/* Comparative Line Chart */}
+                <div className="p-6 rounded-2xl border border-stone-200/90 bg-white shadow-sm space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="text-lg font-bold text-stone-900 flex items-center gap-2">
+                        <TrendingDown className="w-5 h-5 text-lime-800" />
+                        Multi-Model Comparative Sweep — {
+                          selectedMetric === 'w1' ? 'Wasserstein Distance (W₁)' :
+                          selectedMetric === 'brier_rel' ? 'Brier Reliability Calibration Error' :
+                          selectedMetric === 'net_benefit' ? 'Clinical Net Benefit at pₜ = 0.30' :
+                          'Attribution Stability (Spearman ρ)'
+                        }
+                      </h4>
+                      <p className="text-xs text-stone-500">Comparing decay trajectories across all 10 foundation models across shift levels (&epsilon;)</p>
+                    </div>
 
-                <div className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={currentSweepData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                      <XAxis dataKey="eps" stroke="#78716c" label={{ value: 'Epsilon Shift (ε)', position: 'insideBottom', offset: -5 }} />
-                      <YAxis stroke="#78716c" />
-                      <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e7e5e4', borderRadius: '0.75rem', color: '#1c1917' }} />
-                      <Legend />
-                      <Line type="monotone" dataKey="w1" name="W1 Distance" stroke="#4d7c0f" strokeWidth={2.5} dot={{ r: 4 }} />
-                      <Line type="monotone" dataKey="net_benefit" name="Net Benefit @ 30" stroke="#d97706" strokeWidth={2.5} dot={{ r: 4 }} />
-                    </LineChart>
-                  </ResponsiveContainer>
+                    <div className="flex items-center gap-2 text-xs font-semibold">
+                      <span className="px-2.5 py-1 rounded-md bg-purple-100 text-purple-900">Pathology</span>
+                      <span className="px-2.5 py-1 rounded-md bg-sky-100 text-sky-900">Radiology</span>
+                      <span className="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-900">EHR</span>
+                    </div>
+                  </div>
+
+                  <div className="h-96 pt-4">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={comparisonData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <XAxis dataKey="eps" stroke="#64748b" label={{ value: 'Epsilon Shift Severity (ε)', position: 'insideBottom', offset: -5 }} />
+                        <YAxis stroke="#64748b" />
+                        <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#cbd5e1', borderRadius: '0.75rem', color: '#0f172a', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }} />
+                        <Legend wrapperStyle={{ paddingTop: '10px' }} />
+                        {models.map(m => (
+                          <Line
+                            key={m.id}
+                            type="monotone"
+                            dataKey={`${m.id}_${selectedMetric}`}
+                            name={`${m.name} (${m.modality})`}
+                            stroke={MODEL_COLORS[m.id] || '#4d7c0f'}
+                            strokeWidth={2.5}
+                            dot={{ r: 4 }}
+                            activeDot={{ r: 7 }}
+                          />
+                        ))}
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* All Models Maximal Shift Bar Chart */}
+                <div className="p-6 rounded-2xl border border-stone-200/90 bg-white shadow-sm space-y-4">
+                  <div>
+                    <h4 className="text-lg font-bold text-stone-900 flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5 text-amber-700" />
+                      Maximal Shift Comparison Snapshot (&epsilon; = 1.0)
+                    </h4>
+                    <p className="text-xs text-stone-500">Cross-sectional comparison across all 10 models under maximum distribution shift</p>
+                  </div>
+
+                  <div className="h-80 pt-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={models}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <XAxis dataKey="name" stroke="#64748b" />
+                        <YAxis stroke="#64748b" />
+                        <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#cbd5e1', borderRadius: '0.75rem', color: '#0f172a' }} />
+                        <Legend />
+                        <Bar dataKey="w1" name="Wasserstein Shift (W1)" fill="#4d7c0f" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="brier_rel" name="Brier Reliability Penalty" fill="#dc2626" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="net_benefit" name="Net Benefit at 0.30" fill="#0284c7" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+              </div>
+            ) : (
+              /* VIEW B: SINGLE MODEL DETAILED DRILL-DOWN */
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Chart 1: W1 vs Net Benefit */}
+                <div className="p-6 rounded-2xl border border-stone-200/90 bg-white shadow-sm">
+                  <h4 className="text-base font-bold text-stone-900 mb-1 flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-lime-800" />
+                    Wasserstein Distance (W1) & Net Benefit Collapse
+                  </h4>
+                  <p className="text-xs text-stone-500 mb-6">Model: <strong className="text-stone-800">{selectedModelId}</strong></p>
+
+                  <div className="h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={currentSweepData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                        <XAxis dataKey="eps" stroke="#78716c" label={{ value: 'Epsilon Shift (ε)', position: 'insideBottom', offset: -5 }} />
+                        <YAxis stroke="#78716c" />
+                        <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e7e5e4', borderRadius: '0.75rem', color: '#1c1917' }} />
+                        <Legend />
+                        <Line type="monotone" dataKey="w1" name="W1 Distance" stroke="#4d7c0f" strokeWidth={3} dot={{ r: 5 }} />
+                        <Line type="monotone" dataKey="net_benefit" name="Net Benefit @ 30" stroke="#d97706" strokeWidth={3} dot={{ r: 5 }} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* Chart 2: Calibration Penalty Bar Chart */}
+                <div className="p-6 rounded-2xl border border-stone-200/90 bg-white shadow-sm">
+                  <h4 className="text-base font-bold text-stone-900 mb-1 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-600" />
+                    Brier Reliability Calibration Error
+                  </h4>
+                  <p className="text-xs text-stone-500 mb-6">Higher values indicate severe calibration failure under shift</p>
+
+                  <div className="h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={currentSweepData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                        <XAxis dataKey="eps" stroke="#78716c" />
+                        <YAxis stroke="#78716c" />
+                        <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e7e5e4', borderRadius: '0.75rem', color: '#1c1917' }} />
+                        <Legend />
+                        <Bar dataKey="brier_rel" name="Brier Reliability Error" fill="#dc2626" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
               </div>
+            )}
 
-              {/* Chart 2: Calibration Penalty Bar Chart */}
-              <div className="p-6 rounded-2xl border border-stone-200/90 bg-white shadow-sm">
-                <h4 className="text-sm font-bold text-stone-900 mb-1 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-600" />
-                  Brier Reliability Calibration Error
-                </h4>
-                <p className="text-xs text-stone-500 mb-6">Higher values indicate severe calibration failure under shift</p>
-
-                <div className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={currentSweepData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                      <XAxis dataKey="eps" stroke="#78716c" />
-                      <YAxis stroke="#78716c" />
-                      <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e7e5e4', borderRadius: '0.75rem', color: '#1c1917' }} />
-                      <Legend />
-                      <Bar dataKey="brier_rel" name="Brier Reliability Error" fill="#dc2626" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+            {/* COMPARATIVE METRIC SUMMARY MATRIX */}
+            <div className="p-6 rounded-2xl bg-white border border-stone-200/90 shadow-sm space-y-4">
+              <h4 className="text-lg font-bold text-stone-900 flex items-center gap-2">
+                <Grid className="w-5 h-5 text-lime-800" /> Cross-Model Comparative Metric Matrix
+              </h4>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-stone-800">
+                  <thead className="bg-[#f0f2eb] font-bold uppercase text-stone-700">
+                    <tr>
+                      <th className="p-3">Model</th>
+                      <th className="p-3">Modality</th>
+                      <th className="p-3">W1 (ε=0.0)</th>
+                      <th className="p-3">W1 (ε=1.0)</th>
+                      <th className="p-3">Brier Rel (ε=0.0)</th>
+                      <th className="p-3">Brier Rel (ε=1.0)</th>
+                      <th className="p-3">Net Benefit (ε=1.0)</th>
+                      <th className="p-3">Attribution ρ</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100 font-medium">
+                    {models.map(m => {
+                      const mSweep = sweeps[m.id] || [];
+                      const clean = mSweep.find(s => s.eps === 0.0) || {};
+                      const maxShift = mSweep.find(s => s.eps === 1.0) || {};
+                      return (
+                        <tr key={m.id} className="hover:bg-lime-50/40">
+                          <td className="p-3 font-bold text-stone-900">{m.name}</td>
+                          <td className="p-3">
+                            <span className={`px-2 py-0.5 rounded-full font-semibold ${
+                              m.modality === 'Pathology' ? 'bg-purple-100 text-purple-900' :
+                              m.modality === 'Radiology' ? 'bg-sky-100 text-sky-900' :
+                              'bg-emerald-100 text-emerald-900'
+                            }`}>
+                              {m.modality}
+                            </span>
+                          </td>
+                          <td className="p-3 font-mono">{clean.w1 !== undefined ? clean.w1.toFixed(4) : '-'}</td>
+                          <td className="p-3 font-mono font-bold text-stone-900">{maxShift.w1 !== undefined ? maxShift.w1.toFixed(4) : m.w1.toFixed(4)}</td>
+                          <td className="p-3 font-mono text-emerald-700">{clean.brier_rel !== undefined ? clean.brier_rel.toFixed(4) : '-'}</td>
+                          <td className="p-3 font-mono font-bold text-amber-700">{maxShift.brier_rel !== undefined ? maxShift.brier_rel.toFixed(4) : m.brier_rel.toFixed(4)}</td>
+                          <td className="p-3 font-mono font-bold text-stone-900">{maxShift.net_benefit !== undefined ? maxShift.net_benefit.toFixed(4) : m.net_benefit.toFixed(4)}</td>
+                          <td className="p-3 font-mono">{m.spearman_rho.toFixed(4)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
+
           </div>
         )}
 
@@ -672,84 +881,146 @@ export default function Home() {
           </div>
         )}
 
-        {/* TAB 5: AUTHOR & ACKNOWLEDGMENTS PAGE */}
+        {/* TAB 5: ENRICHED AUTHOR & ACKNOWLEDGMENTS PAGE (Full Rich Dashboard) */}
         {activeTab === 'author' && (
-          <div className="max-w-3xl mx-auto space-y-8">
+          <div className="space-y-8 max-w-6xl mx-auto">
             <div>
-              <h3 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
-                <User className="w-6 h-6 text-lime-800" /> Author & Acknowledgments
+              <h3 className="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
+                <User className="w-6 h-6 text-lime-800" /> Author & Acknowledgments Suite
               </h3>
-              <p className="text-xs text-stone-600">OncoShift Lead Author Profile and Special Acknowledgments</p>
+              <p className="text-xs text-stone-600">Lead Researcher Profile, Project Impact Metrics, and Special Acknowledgments</p>
             </div>
 
-            {/* Author Profile Card */}
-            <div className="p-8 rounded-2xl bg-white border border-stone-200/90 shadow-md space-y-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
-                
-                {/* Author Photo Frame */}
-                <div className="relative shrink-0">
-                  <img
-                    src="/sharon_melhi.png"
-                    alt="Sharon Melhi"
-                    className="w-32 h-32 rounded-2xl object-cover border-2 border-lime-700/30 shadow-md"
-                  />
-                  <div className="absolute -bottom-1 -right-1 bg-lime-700 text-white p-1 rounded-full border-2 border-white shadow">
-                    <Award className="w-4 h-4" />
+            {/* Grid Row 1: Author Profile + Impact Stats */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              {/* Author Profile Card (2 Cols) */}
+              <div className="lg:col-span-2 p-8 rounded-3xl bg-white border border-stone-200/90 shadow-md space-y-6 flex flex-col justify-between">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
+                  
+                  {/* Author Photo Frame */}
+                  <div className="relative shrink-0">
+                    <img
+                      src="/sharon_melhi.png"
+                      alt="Sharon Melhi"
+                      className="w-36 h-36 rounded-2xl object-cover border-2 border-lime-700/30 shadow-md"
+                    />
+                    <div className="absolute -bottom-1 -right-1 bg-lime-800 text-white p-1.5 rounded-full border-2 border-white shadow">
+                      <Award className="w-4 h-4" />
+                    </div>
+                  </div>
+
+                  {/* Details */}
+                  <div className="space-y-3 text-center sm:text-left">
+                    <div>
+                      <h4 className="text-3xl font-extrabold text-stone-900">Sharon Melhi</h4>
+                      <span className="text-xs font-bold text-lime-900 bg-lime-100 px-3 py-1 rounded-full border border-lime-200 inline-block mt-1">
+                        Developer & Lead Author
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-stone-700 leading-relaxed font-medium">
+                      Author of OncoShift — Enterprise Multi-Modal Safety & Robustness Auditing Engine for Health AI Foundation Models (ML4H 2026).
+                    </p>
+                    
+                    <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-3 text-xs font-semibold text-stone-700">
+                      <a
+                        href="mailto:sharonmelhi365@gmail.com"
+                        className="hover:text-lime-800 transition flex items-center gap-1.5 bg-[#f5f6f0] px-3.5 py-2 rounded-xl border border-stone-200 shadow-sm"
+                      >
+                        📧 sharonmelhi365@gmail.com
+                      </a>
+                      <a
+                        href="https://github.com/Sharon-codes"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:text-lime-800 transition flex items-center gap-1.5 bg-[#f5f6f0] px-3.5 py-2 rounded-xl border border-stone-200 shadow-sm"
+                      >
+                        🐙 github.com/Sharon-codes
+                      </a>
+                    </div>
                   </div>
                 </div>
 
-                {/* Details */}
-                <div className="space-y-2.5 text-center sm:text-left">
-                  <div>
-                    <h4 className="text-2xl font-extrabold text-stone-900">Sharon Melhi</h4>
-                    <span className="text-xs font-bold text-lime-900 bg-lime-100 px-3 py-1 rounded-full border border-lime-200 inline-block mt-1">
-                      Developer & Lead Author
-                    </span>
+                <div className="pt-4 border-t border-stone-100 grid grid-cols-3 gap-3 text-center text-xs">
+                  <div className="p-2.5 rounded-xl bg-[#f7f8f3] border border-stone-200">
+                    <div className="text-stone-500 font-semibold">Primary Domain</div>
+                    <div className="font-bold text-stone-900">Health AI Robustness</div>
                   </div>
+                  <div className="p-2.5 rounded-xl bg-[#f7f8f3] border border-stone-200">
+                    <div className="text-stone-500 font-semibold">Target Venue</div>
+                    <div className="font-bold text-stone-900">ML4H 2026</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#f7f8f3] border border-stone-200">
+                    <div className="text-stone-500 font-semibold">Open Source</div>
+                    <div className="font-bold text-lime-800">MIT License</div>
+                  </div>
+                </div>
+              </div>
 
-                  <p className="text-xs text-stone-600 font-medium">
-                    Machine Learning for Health (ML4H 2026) | OncoShift Auditing Platform
-                  </p>
-                  
-                  <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-4 text-xs font-semibold text-stone-700">
-                    <a
-                      href="mailto:sharonmelhi365@gmail.com"
-                      className="hover:text-lime-800 transition flex items-center gap-1.5 bg-stone-100 px-3 py-1.5 rounded-lg border border-stone-200"
-                    >
-                      📧 sharonmelhi365@gmail.com
-                    </a>
-                    <a
-                      href="https://github.com/Sharon-codes"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="hover:text-lime-800 transition flex items-center gap-1.5 bg-stone-100 px-3 py-1.5 rounded-lg border border-stone-200"
-                    >
-                      🐙 github.com/Sharon-codes
-                    </a>
+              {/* Project Impact & Metrics Card (1 Col) */}
+              <div className="p-6 rounded-3xl bg-[#1e281b] text-white border border-[#2e3e29] shadow-md flex flex-col justify-between space-y-4">
+                <div>
+                  <span className="text-[11px] font-bold text-lime-400 uppercase tracking-wider">Benchmark Scope</span>
+                  <h4 className="text-xl font-bold text-white mt-1">OncoShift Evaluation Reach</h4>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 rounded-xl bg-[#141c12] border border-[#2b3a26] flex items-center justify-between">
+                    <span className="text-stone-300 font-medium">Cohort Evaluated</span>
+                    <span className="font-mono font-bold text-lime-400 text-sm">N = 1,000</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#141c12] border border-[#2b3a26] flex items-center justify-between">
+                    <span className="text-stone-300 font-medium">Foundation Models</span>
+                    <span className="font-mono font-bold text-emerald-400 text-sm">10 Backbones</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#141c12] border border-[#2b3a26] flex items-center justify-between">
+                    <span className="text-stone-300 font-medium">Clinical Modalities</span>
+                    <span className="font-mono font-bold text-amber-400 text-sm">Path / Rad / EHR</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#141c12] border border-[#2b3a26] flex items-center justify-between">
+                    <span className="text-stone-300 font-medium">Zero-Disk Streaming</span>
+                    <span className="font-mono font-bold text-sky-400 text-sm">TCGA / MIMIC</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Special Acknowledgment Box for Khushi Mhamane */}
-            <div className="p-8 rounded-2xl bg-gradient-to-r from-amber-50/80 via-lime-50/60 to-stone-50 border border-lime-700/30 shadow-md space-y-4 relative overflow-hidden">
+            {/* Grid Row 2: Special Acknowledgment Box for Khushi Mhamane */}
+            <div className="p-8 rounded-3xl bg-gradient-to-r from-amber-50/90 via-lime-50/70 to-stone-50 border-2 border-lime-700/30 shadow-md space-y-4 relative overflow-hidden">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 bg-lime-800 text-white rounded-xl shadow-md">
-                  <Heart className="w-5 h-5 fill-current text-rose-300" />
+                <div className="p-3 bg-lime-800 text-white rounded-2xl shadow-md">
+                  <Heart className="w-6 h-6 fill-current text-rose-300" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-lime-900 uppercase tracking-wide">Special Acknowledgment</span>
-                  <h4 className="text-lg font-bold text-stone-900">Dedicated Thanks to Khushi Mhamane</h4>
+                  <span className="text-xs font-bold text-lime-900 uppercase tracking-wider">Special Acknowledgment</span>
+                  <h4 className="text-xl font-bold text-stone-900">Dedicated Thanks to Khushi Mhamane</h4>
                 </div>
               </div>
 
-              <blockquote className="text-stone-800 text-sm leading-relaxed italic bg-white/90 p-5 rounded-xl border border-lime-200/80 shadow-inner">
-                "Special thanks and heartfelt acknowledgment to <strong className="text-lime-900 font-bold not-italic">Khushi Mhamane</strong> for her instrumental role in helping me figure things out, providing invaluable motivation, guidance, and support throughout this journey."
+              <blockquote className="text-stone-800 text-sm leading-relaxed italic bg-white/90 p-6 rounded-2xl border border-lime-200/90 shadow-inner">
+                "Special thanks and heartfelt acknowledgment to <strong className="text-lime-900 font-bold not-italic text-base">Khushi Mhamane</strong> for her instrumental role in helping me figure things out, providing invaluable motivation, guidance, and support throughout this journey."
               </blockquote>
 
               <p className="text-xs text-stone-600 font-medium">
                 While Khushi did not directly author code on the project, her constant guidance and encouragement were critical to the completion of OncoShift.
               </p>
+            </div>
+
+            {/* Grid Row 3: Citation & Reproducibility Box */}
+            <div className="p-6 rounded-3xl bg-white border border-stone-200/90 shadow-sm space-y-3">
+              <h4 className="text-base font-bold text-stone-900 flex items-center gap-2">
+                <Code className="w-5 h-5 text-lime-800" /> Citation & Reproducibility
+              </h4>
+              <div className="p-4 rounded-xl bg-stone-950 text-lime-400 font-mono text-xs overflow-x-auto border border-stone-800">
+                <pre>{`@inproceedings{melhi2026oncoshift,
+  title     = {OncoShift: Enterprise Safety and Robustness Auditing for Multi-Modal Health AI Foundation Models},
+  author    = {Melhi, Sharon},
+  booktitle = {Machine Learning for Health (ML4H)},
+  year      = {2026},
+  url       = {https://github.com/Sharon-codes/Onco-Shift}
+}`}</pre>
+              </div>
             </div>
 
           </div>
