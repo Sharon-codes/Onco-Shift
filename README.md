@@ -536,23 +536,6 @@ Each model-epsilon group in the HDF5 archives contains:
 
 ---
 
-## 📝 Citation
-
-If you use OncoShift in your research, please cite:
-
-```bibtex
-@inproceedings{melhi2026oncoshift,
-  title     = {OncoShift: Enterprise Safety and Robustness Auditing for
-               Multi-Modal Health AI Foundation Models},
-  author    = {Melhi, Sharon},
-  booktitle = {Machine Learning for Health (ML4H)},
-  year      = {2026},
-  url       = {https://github.com/Sharon-codes/Onco-Shift}
-}
-```
-
----
-
 ## 📜 License & Author
 
 - **Author**: Sharon Melhi ([@Sharon-codes](https://github.com/Sharon-codes))
@@ -565,3 +548,4 @@ If you use OncoShift in your research, please cite:
 <div align="center">
 <sub>Built with ❤️ for safer clinical AI deployment</sub>
 </div>
+

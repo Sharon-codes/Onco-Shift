@@ -115,19 +115,7 @@ x_ehr_shifted = apply_ehr_shift(x_seq, epsilon=0.5)
 
 ---
 
-## 📄 License & Citation
+## 📜 Author & License
 
+Developed by **Sharon Melhi** ([@Sharon-codes](https://github.com/Sharon-codes)).  
 Distributed under the **MIT License**.
-
-```bibtex
-@inproceedings{melhi2026oncoshift,
-  title     = {OncoShift: Enterprise Safety and Robustness Auditing for
-               Multi-Modal Health AI Foundation Models},
-  author    = {Melhi, Sharon},
-  booktitle = {Machine Learning for Health (ML4H)},
-  year      = {2026},
-  url       = {https://github.com/Sharon-codes/Onco-Shift}
-}
-```
-
-Developed by **Sharon Melhi** ([@Sharon-codes](https://github.com/Sharon-codes)) for **ML4H 2026**.
