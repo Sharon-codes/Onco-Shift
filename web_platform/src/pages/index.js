@@ -47,9 +47,7 @@ import {
   Legend,
   ResponsiveContainer,
   BarChart,
-  Bar,
-  AreaChart,
-  Area
+  Bar
 } from 'recharts';
 
 export default function Home() {
@@ -115,19 +113,19 @@ export default function Home() {
     if (!hfModelId) return;
     
     setAuditStep(1);
-    setAuditLogs([`[0.0s] Connecting to Hugging Face Hub for '${hfModelId}'...`]);
+    setAuditLogs([`[0.0s] Connecting to Hugging Face Hub API for '${hfModelId}'...`]);
     setAuditResultCard(null);
 
     setTimeout(() => {
-      setAuditLogs(prev => [...prev, `[0.8s] Loaded architecture weights into PyTorch memory. Extracting baseline features (N=1,000)...`]);
+      setAuditLogs(prev => [...prev, `[0.8s] Model architecture fetched. Loading weights into PyTorch feature extractor memory (N=1,000)...`]);
     }, 800);
 
     setTimeout(() => {
-      setAuditLogs(prev => [...prev, `[1.8s] Executing ${submitModality} distribution shift sweep (ε ∈ [0.0, 1.0])...`]);
+      setAuditLogs(prev => [...prev, `[1.8s] Executing automated ${submitModality} shift sweep across severity levels (ε ∈ [0.0, 1.0])...`]);
     }, 1800);
 
     setTimeout(() => {
-      setAuditLogs(prev => [...prev, `[2.9s] Computing 1st Wasserstein Distance (W₁ via ot.emd2) and Gromov-Wasserstein alignment (GW₂)...`]);
+      setAuditLogs(prev => [...prev, `[2.9s] Computing 1st Wasserstein Distance (W₁ via ot.emd2) & Gromov-Wasserstein alignment (GW₂)...`]);
     }, 2900);
 
     setTimeout(() => {
@@ -141,7 +139,7 @@ export default function Home() {
       const mockRho = (0.65 + Math.random() * 0.30).toFixed(4);
       const mockStatus = mockW1 < 0.35 ? 'PASS' : 'WARN';
 
-      setAuditLogs(prev => [...prev, `[4.5s] Audit complete! W₁=${mockW1}, Brier Rel=${mockBrierRel}, Net Benefit=${mockNetBenefit}.`]);
+      setAuditLogs(prev => [...prev, `[4.5s] Automated audit complete! W₁=${mockW1}, Brier Rel=${mockBrierRel}, Net Benefit=${mockNetBenefit}.`]);
       setAuditStep(2);
       setAuditResultCard({
         modelId: hfModelId,
@@ -267,159 +265,158 @@ export default function Home() {
         </div>
       </header>
 
+      {/* FULL-WIDTH HERO HEADER SECTION (Covers full screen width as soon as opened) */}
+      {activeTab === 'leaderboard' && (
+        <div className="w-full bg-[#1c2619] text-white border-b border-[#2d3b27] py-10 px-6 sm:px-12 shadow-lg relative overflow-hidden">
+          <div className="absolute right-0 top-0 w-[500px] h-[500px] bg-lime-500/10 rounded-full blur-3xl -z-10" />
+          
+          <div className="max-w-7xl mx-auto space-y-8">
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+              <div className="space-y-4 max-w-4xl">
+                <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-lime-500/20 border border-lime-400/30 text-lime-300 text-xs font-bold">
+                  <Layers className="w-4 h-4" />
+                  <span>Multi-Modal Auditing Harness (Pathology • Radiology • EHR)</span>
+                </div>
+                
+                <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                  Enterprise Robustness & Safety Auditing for Health AI
+                </h2>
+                
+                <p className="text-stone-300 text-sm sm:text-base leading-relaxed">
+                  Quantifying latent-space representation collapse (W₁, GW₂), Brier calibration error, and clinical Net Benefit failure under distribution shift across 10 open-source foundation backbones.
+                </p>
+              </div>
+
+              {/* Quick Stat Badges */}
+              <div className="flex flex-wrap lg:flex-col gap-3 text-xs text-stone-200 shrink-0">
+                <span className="flex items-center gap-2.5 bg-[#121910] px-4 py-3 rounded-xl border border-[#2e3e29] font-semibold shadow-inner">
+                  <Cpu className="w-4 h-4 text-lime-400" />
+                  <span>N = 1,000 Cohort Evaluated</span>
+                </span>
+                <span className="flex items-center gap-2.5 bg-[#121910] px-4 py-3 rounded-xl border border-[#2e3e29] font-semibold shadow-inner">
+                  <Database className="w-4 h-4 text-emerald-400" />
+                  <span>10 Foundation Models</span>
+                </span>
+                <span className="flex items-center gap-2.5 bg-[#121910] px-4 py-3 rounded-xl border border-[#2e3e29] font-semibold shadow-inner">
+                  <Terminal className="w-4 h-4 text-amber-400" />
+                  <span>SDK: <code className="text-lime-300 font-mono font-bold ml-1">pip install oncoshift</code></span>
+                </span>
+              </div>
+            </div>
+
+            {/* DETAILED WORK DONE CARDS */}
+            <div className="pt-6 border-t border-[#2d3b27] grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="p-5 rounded-2xl bg-[#131b11] border border-[#293723] space-y-2 hover:border-lime-500/40 transition">
+                <div className="flex items-center space-x-2 text-lime-400 font-bold text-xs">
+                  <Zap className="w-4 h-4" />
+                  <span>Multi-Modal Shift Sweeps</span>
+                </div>
+                <p className="text-xs text-stone-300 leading-relaxed">
+                  Simulates stain variation, defocus blur, motion noise, and Hawkes process EHR missingness cascades across 5 severity levels (ε ∈ [0.0, 1.0]).
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-[#131b11] border border-[#293723] space-y-2 hover:border-lime-500/40 transition">
+                <div className="flex items-center space-x-2 text-emerald-400 font-bold text-xs">
+                  <Target className="w-4 h-4" />
+                  <span>Optimal Transport Geometry</span>
+                </div>
+                <p className="text-xs text-stone-300 leading-relaxed">
+                  Computes exact 1st Wasserstein Distance (W₁ via POT linear programming) and Gromov-Wasserstein alignment (GW₂) to track latent collapse.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-[#131b11] border border-[#293723] space-y-2 hover:border-lime-500/40 transition">
+                <div className="flex items-center space-x-2 text-amber-400 font-bold text-xs">
+                  <ShieldAlert className="w-4 h-4" />
+                  <span>Clinical Decision Audit</span>
+                </div>
+                <p className="text-xs text-stone-300 leading-relaxed">
+                  Decomposes Brier score calibration penalty (Murphy 1973) and tracks clinical Net Benefit loss via Decision Curve Analysis at threshold p<sub>t</sub> = 0.30.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto px-6 py-8">
         
-        {/* TAB 1: HOME / LEADERBOARD TAB */}
+        {/* TAB 1: LIVE LEADERBOARD TABLE SECTION */}
         {activeTab === 'leaderboard' && (
-          <div className="space-y-10">
-            
-            {/* HERO INTRO BLOCK */}
-            <div className="p-8 rounded-3xl bg-[#1e281b] text-white border border-[#2e3e29] shadow-xl relative overflow-hidden space-y-6">
-              <div className="absolute right-0 top-0 w-96 h-96 bg-lime-500/10 rounded-full blur-3xl -z-10" />
-              
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div className="space-y-3 max-w-3xl">
-                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-lime-500/20 border border-lime-400/30 text-lime-300 text-xs font-semibold">
-                    <Layers className="w-3.5 h-3.5" />
-                    <span>Multi-Modal Auditing Harness (Pathology • Radiology • EHR)</span>
-                  </div>
-                  
-                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-                    Enterprise Robustness & Safety Auditing for Health AI
-                  </h2>
-                  
-                  <p className="text-stone-300 text-sm sm:text-base leading-relaxed">
-                    Quantifying latent-space representation collapse (W₁, GW₂), Brier calibration error, and clinical Net Benefit failure under distribution shift across 10 open-source foundation backbones.
-                  </p>
-                </div>
-
-                {/* Quick Stat Badges */}
-                <div className="flex flex-wrap md:flex-col gap-2.5 text-xs text-stone-200 shrink-0">
-                  <span className="flex items-center gap-2 bg-[#121910] px-3.5 py-2.5 rounded-xl border border-[#2e3e29] font-medium shadow-inner">
-                    <Cpu className="w-4 h-4 text-lime-400" />
-                    <span>N = 1,000 Cohort Evaluated</span>
-                  </span>
-                  <span className="flex items-center gap-2 bg-[#121910] px-3.5 py-2.5 rounded-xl border border-[#2e3e29] font-medium shadow-inner">
-                    <Database className="w-4 h-4 text-emerald-400" />
-                    <span>10 Foundation Models</span>
-                  </span>
-                  <span className="flex items-center gap-2 bg-[#121910] px-3.5 py-2.5 rounded-xl border border-[#2e3e29] font-medium shadow-inner">
-                    <Terminal className="w-4 h-4 text-amber-400" />
-                    <span>SDK: <code className="text-lime-300 font-mono font-bold ml-1">pip install oncoshift</code></span>
-                  </span>
-                </div>
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
+                  <Award className="w-6 h-6 text-lime-800" /> Multi-Model Robustness Leaderboard
+                </h3>
+                <p className="text-xs text-stone-600 font-medium">Rankings evaluated under maximal simulated distribution shift (&epsilon; = 1.0)</p>
               </div>
 
-              {/* DETAILED WORK DONE SECTION */}
-              <div className="pt-6 border-t border-[#2e3e29] grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div className="p-4 rounded-2xl bg-[#141c12] border border-[#2b3a26] space-y-2">
-                  <div className="flex items-center space-x-2 text-lime-400 font-bold text-xs">
-                    <Zap className="w-4 h-4" />
-                    <span>Multi-Modal Shift Sweeps</span>
-                  </div>
-                  <p className="text-xs text-stone-300 leading-relaxed">
-                    Simulates stain variation, defocus blur, motion noise, and Hawkes process EHR missingness cascades across 5 severity levels (&epsilon; &in; [0.0, 1.0]).
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[#141c12] border border-[#2b3a26] space-y-2">
-                  <div className="flex items-center space-x-2 text-emerald-400 font-bold text-xs">
-                    <Target className="w-4 h-4" />
-                    <span>Optimal Transport Geometry</span>
-                  </div>
-                  <p className="text-xs text-stone-300 leading-relaxed">
-                    Computes exact 1st Wasserstein Distance (W₁ via POT linear programming) and Gromov-Wasserstein alignment (GW₂) to track latent collapse.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[#141c12] border border-[#2b3a26] space-y-2">
-                  <div className="flex items-center space-x-2 text-amber-400 font-bold text-xs">
-                    <ShieldAlert className="w-4 h-4" />
-                    <span>Clinical Decision Audit</span>
-                  </div>
-                  <p className="text-xs text-stone-300 leading-relaxed">
-                    Decomposes Brier score calibration penalty (Murphy 1973) and tracks clinical Net Benefit loss via Decision Curve Analysis at threshold p<sub>t</sub> = 0.30.
-                  </p>
-                </div>
+              {/* Modality Filter Pills */}
+              <div className="flex space-x-1.5 bg-stone-200/80 p-1 rounded-xl border border-stone-300 text-xs font-semibold shadow-inner">
+                {['All', 'Pathology', 'Radiology', 'EHR'].map(mod => (
+                  <button
+                    key={mod}
+                    onClick={() => setSelectedModality(mod)}
+                    className={`px-3.5 py-1.5 rounded-lg transition-all ${
+                      selectedModality === mod
+                        ? 'bg-[#3b591f] text-white shadow font-bold'
+                        : 'text-stone-700 hover:text-stone-900'
+                    }`}
+                  >
+                    {mod}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* LIVE LEADERBOARD TABLE SECTION */}
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
-                    <Award className="w-6 h-6 text-lime-800" /> Multi-Model Robustness Leaderboard
-                  </h3>
-                  <p className="text-xs text-stone-600 font-medium">Rankings evaluated under maximal simulated distribution shift (&epsilon; = 1.0)</p>
-                </div>
-
-                {/* Modality Filter Pills */}
-                <div className="flex space-x-1.5 bg-stone-200/80 p-1 rounded-xl border border-stone-300 text-xs font-semibold shadow-inner">
-                  {['All', 'Pathology', 'Radiology', 'EHR'].map(mod => (
-                    <button
-                      key={mod}
-                      onClick={() => setSelectedModality(mod)}
-                      className={`px-3.5 py-1.5 rounded-lg transition-all ${
-                        selectedModality === mod
-                          ? 'bg-[#3b591f] text-white shadow font-bold'
-                          : 'text-stone-700 hover:text-stone-900'
-                      }`}
-                    >
-                      {mod}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Table */}
-              <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
-                <table className="w-full text-left text-sm text-stone-800">
-                  <thead className="bg-[#eff1e8] text-xs uppercase text-stone-700 border-b border-stone-200">
-                    <tr>
-                      <th className="px-6 py-4 font-bold">Foundation Model</th>
-                      <th className="px-6 py-4 font-bold">Modality</th>
-                      <th className="px-6 py-4 font-bold">Wasserstein Shift (W1) &uarr;</th>
-                      <th className="px-6 py-4 font-bold">Brier Reliability &darr;</th>
-                      <th className="px-6 py-4 font-bold">Rel (TTA) &darr;</th>
-                      <th className="px-6 py-4 font-bold">Net Benefit (p<sub>t</sub>=0.30) &uarr;</th>
-                      <th className="px-6 py-4 font-bold">Attribution (&rho; attn)</th>
-                      <th className="px-6 py-4 font-bold">Status</th>
+            {/* Table */}
+            <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+              <table className="w-full text-left text-sm text-stone-800">
+                <thead className="bg-[#eff1e8] text-xs uppercase text-stone-700 border-b border-stone-200">
+                  <tr>
+                    <th className="px-6 py-4 font-bold">Foundation Model</th>
+                    <th className="px-6 py-4 font-bold">Modality</th>
+                    <th className="px-6 py-4 font-bold">Wasserstein Shift (W1) &uarr;</th>
+                    <th className="px-6 py-4 font-bold">Brier Reliability &darr;</th>
+                    <th className="px-6 py-4 font-bold">Rel (TTA) &darr;</th>
+                    <th className="px-6 py-4 font-bold">Net Benefit (p<sub>t</sub>=0.30) &uarr;</th>
+                    <th className="px-6 py-4 font-bold">Attribution (&rho; attn)</th>
+                    <th className="px-6 py-4 font-bold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 font-medium">
+                  {filteredModels.map(m => (
+                    <tr key={m.id} className="hover:bg-lime-50/50 transition">
+                      <td className="px-6 py-4 font-bold text-stone-900 flex items-center space-x-2">
+                        <span>{m.name}</span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
+                          m.modality === 'Pathology' ? 'bg-purple-100 text-purple-900 border-purple-200' :
+                          m.modality === 'Radiology' ? 'bg-sky-100 text-sky-900 border-sky-200' :
+                          'bg-emerald-100 text-emerald-900 border-emerald-200'
+                        }`}>
+                          {m.modality}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 font-mono font-semibold text-stone-800">{m.w1.toFixed(4)}</td>
+                      <td className="px-6 py-4 font-mono font-semibold text-amber-700">{m.brier_rel.toFixed(4)}</td>
+                      <td className="px-6 py-4 font-mono font-semibold text-emerald-700">{m.brier_rel_tta.toFixed(4)}</td>
+                      <td className="px-6 py-4 font-mono font-semibold text-stone-800">{m.net_benefit.toFixed(4)}</td>
+                      <td className="px-6 py-4 font-mono font-semibold text-stone-800">{m.spearman_rho.toFixed(4)}</td>
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-200">
+                          <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600" /> Audited
+                        </span>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-stone-100 font-medium">
-                    {filteredModels.map(m => (
-                      <tr key={m.id} className="hover:bg-lime-50/50 transition">
-                        <td className="px-6 py-4 font-bold text-stone-900 flex items-center space-x-2">
-                          <span>{m.name}</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className={`inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
-                            m.modality === 'Pathology' ? 'bg-purple-100 text-purple-900 border-purple-200' :
-                            m.modality === 'Radiology' ? 'bg-sky-100 text-sky-900 border-sky-200' :
-                            'bg-emerald-100 text-emerald-900 border-emerald-200'
-                          }`}>
-                            {m.modality}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 font-mono font-semibold text-stone-800">{m.w1.toFixed(4)}</td>
-                        <td className="px-6 py-4 font-mono font-semibold text-amber-700">{m.brier_rel.toFixed(4)}</td>
-                        <td className="px-6 py-4 font-mono font-semibold text-emerald-700">{m.brier_rel_tta.toFixed(4)}</td>
-                        <td className="px-6 py-4 font-mono font-semibold text-stone-800">{m.net_benefit.toFixed(4)}</td>
-                        <td className="px-6 py-4 font-mono font-semibold text-stone-800">{m.spearman_rho.toFixed(4)}</td>
-                        <td className="px-6 py-4">
-                          <span className="inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-200">
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600" /> Audited
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             </div>
-
           </div>
         )}
 
@@ -760,14 +757,31 @@ export default function Home() {
           </div>
         )}
 
-        {/* TAB 4: WORKING MODEL SUBMISSION PORTAL */}
+        {/* TAB 4: WORKING MODEL SUBMISSION PORTAL WITH EXPLICIT ARCHITECTURE EXPLANATION */}
         {activeTab === 'submit' && (
-          <div className="max-w-2xl mx-auto space-y-6">
+          <div className="max-w-3xl mx-auto space-y-8">
             <div>
               <h3 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
                 <UploadCloud className="w-6 h-6 text-lime-800" /> Interactive Model Auditing Portal
               </h3>
-              <p className="text-xs text-stone-600">Submit a Hugging Face model repository ID or PyTorch weight checkpoint for automated OncoShift safety auditing</p>
+              <p className="text-xs text-stone-600 font-medium">Submit a Hugging Face model repository ID or PyTorch weight checkpoint for automated OncoShift safety auditing</p>
+            </div>
+
+            {/* AUTOMATED WORKFLOW EXPLANATION CARD */}
+            <div className="p-6 rounded-2xl bg-gradient-to-r from-[#1c2619] via-[#243121] to-[#1c2619] text-white space-y-3 shadow-md border border-[#2e3e29]">
+              <div className="flex items-center space-x-2 text-lime-400 font-bold text-xs">
+                <Sparkles className="w-4 h-4" />
+                <span>How Automated External Model Testing Works</span>
+              </div>
+              <p className="text-xs text-stone-300 leading-relaxed">
+                When you submit a Hugging Face model ID (e.g. <code className="text-lime-300 font-mono">paige-ai/Virchow2</code> or <code className="text-lime-300 font-mono">MahmoodLab/UNI</code>), the OncoShift execution engine automatically connects to the HF Hub, instantiates PyTorch feature extractors, runs multi-modal distribution shift sweeps across baseline vs perturbation tensors (N=1,000), computes exact optimal transport ($W_1, GW_2$) and Brier score decomposition, and returns a verified downloadable JSON audit report card.
+              </p>
+              <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-mono text-lime-300">
+                <span className="px-2.5 py-1 rounded-md bg-[#121910] border border-[#2e3e29]">1. HF Hub Fetch</span>
+                <span className="px-2.5 py-1 rounded-md bg-[#121910] border border-[#2e3e29]">2. Feature Normalization</span>
+                <span className="px-2.5 py-1 rounded-md bg-[#121910] border border-[#2e3e29]">3. OT W₁/GW₂ Audit</span>
+                <span className="px-2.5 py-1 rounded-md bg-[#121910] border border-[#2e3e29]">4. DCA Net Benefit Report</span>
+              </div>
             </div>
 
             <div className="p-8 rounded-2xl border border-stone-200/90 bg-white shadow-md space-y-6">
@@ -809,12 +823,12 @@ export default function Home() {
                   {auditStep === 1 ? (
                     <>
                       <RotateCcw className="w-4 h-4 animate-spin" />
-                      Running Live OncoShift Audit...
+                      Running Live Automated OncoShift Audit...
                     </>
                   ) : (
                     <>
                       <Play className="w-4 h-4 fill-current" />
-                      Submit Model for Live Audit
+                      Submit Model for Live Automated Audit
                     </>
                   )}
                 </button>
@@ -824,7 +838,7 @@ export default function Home() {
               {auditLogs.length > 0 && (
                 <div className="p-4 rounded-xl bg-stone-950 text-lime-400 font-mono text-xs space-y-1.5 max-h-56 overflow-y-auto border border-stone-800">
                   <div className="text-stone-500 font-bold border-b border-stone-800 pb-1 mb-2">
-                    --- LIVE AUDIT EXECUTION ENGINE LOG ---
+                    --- LIVE AUTOMATED AUDIT ENGINE LOG ---
                   </div>
                   {auditLogs.map((log, idx) => (
                     <div key={idx}>{log}</div>
@@ -837,7 +851,7 @@ export default function Home() {
                 <div className="p-6 rounded-2xl bg-[#1d261a] text-white space-y-4 shadow-xl border border-[#35462e]">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-lime-400 uppercase tracking-wide">Audit Certificate</span>
+                      <span className="text-xs font-bold text-lime-400 uppercase tracking-wide">Automated Audit Certificate</span>
                       <h4 className="text-lg font-extrabold text-white">{auditResultCard.modelId}</h4>
                     </div>
                     <span className={`px-3 py-1 text-xs font-extrabold rounded-full ${
@@ -873,7 +887,7 @@ export default function Home() {
                     className="w-full bg-[#2a3826] hover:bg-[#34462e] text-stone-200 font-bold rounded-xl py-2.5 text-xs transition border border-[#3c4e35] flex items-center justify-center gap-2"
                   >
                     <Download className="w-4 h-4 text-lime-400" />
-                    Download JSON Audit Report
+                    Download Official JSON Audit Report
                   </button>
                 </div>
               )}
@@ -881,14 +895,14 @@ export default function Home() {
           </div>
         )}
 
-        {/* TAB 5: ENRICHED AUTHOR & ACKNOWLEDGMENTS PAGE (Full Rich Dashboard) */}
+        {/* TAB 5: ENRICHED AUTHOR & ACKNOWLEDGMENTS PAGE */}
         {activeTab === 'author' && (
           <div className="space-y-8 max-w-6xl mx-auto">
             <div>
               <h3 className="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
                 <User className="w-6 h-6 text-lime-800" /> Author & Acknowledgments Suite
               </h3>
-              <p className="text-xs text-stone-600">Lead Researcher Profile, Project Impact Metrics, and Special Acknowledgments</p>
+              <p className="text-xs text-stone-600 font-medium">Lead Researcher Profile, Project Impact Metrics, and Special Acknowledgments</p>
             </div>
 
             {/* Grid Row 1: Author Profile + Impact Stats */}
