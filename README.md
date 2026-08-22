@@ -1,4 +1,4 @@
-<![CDATA[<div align="center">
+<div align="center">
 
 # 🧬 OncoShift
 
@@ -7,12 +7,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://python.org)
 [![PyPI](https://img.shields.io/badge/PyPI-oncoshift%20v0.1.0-orange.svg)](https://pypi.org/project/oncoshift/)
-[![Vercel](https://img.shields.io/badge/Dashboard-Live-black.svg?logo=vercel)](https://github.com/Sharon-codes/Onco-Shift)
+[![Vercel](https://img.shields.io/badge/Dashboard-Live-black.svg?logo=vercel)](https://webplatform-nu.vercel.app)
 [![ML4H](https://img.shields.io/badge/ML4H-2026-green.svg)](https://ml4h.net)
 
 **Quantifying latent-space representation collapse, Brier calibration degradation, and clinical Net Benefit failure under distribution shift across 10 open-source health foundation models spanning Pathology, Radiology, and EHR modalities.**
 
-[Live Dashboard](#-web-dashboard) · [Python SDK](#-python-sdk-quickstart) · [Benchmark Results](#-benchmark-results) · [Manuscript](#-research-manuscript) · [Citation](#-citation)
+[Live Dashboard](https://webplatform-nu.vercel.app) · [Python SDK](#-python-sdk-quickstart) · [Benchmark Results](#-benchmark-results) · [Manuscript](#-research-manuscript) · [Citation](#-citation)
 
 </div>
 
@@ -565,4 +565,3 @@ If you use OncoShift in your research, please cite:
 <div align="center">
 <sub>Built with ❤️ for safer clinical AI deployment</sub>
 </div>
-]]>
