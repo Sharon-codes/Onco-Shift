@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oncoshift"
-version = "0.1.0"
+version = "0.1.1"
 description = "Enterprise Multi-Modal Health AI Foundation Model Safety & Robustness Auditing Engine"
 readme = "README.md"
 authors = [
