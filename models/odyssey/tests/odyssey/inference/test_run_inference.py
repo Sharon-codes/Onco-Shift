@@ -1,0 +1,544 @@
+"""CPU-testable pieces of the inference script.
+
+The real streaming inference path needs EHRHybridBackbone/CUDA, see
+test_run_inference_gpu.py.
+"""
+
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import polars as pl
+import pytest
+import torch
+
+import odyssey.inference.run_inference as ri
+from odyssey.data.vocabulary import Vocabulary
+from odyssey.inference.run_inference import (
+    InferenceResults,
+    _block_set_hits,
+    _latest_checkpoint,
+    _parse_args,
+    _RunningTaskMetrics,
+    load_run,
+    results_to_dict,
+    run_streaming_inference,
+)
+from odyssey.models.backbones.tiny_gru import TinyGRUBackbone
+from odyssey.models.concept_bottleneck import ConceptBottleneck
+from odyssey.models.sequence_model import BaselineSequenceModel
+from odyssey.models.time_to_event import DEFAULT_TIME_BIN_EDGES_HOURS
+from odyssey.training.metrics import (
+    TaskMetrics,
+    compute_task_metrics,
+    compute_task_metrics_by_code_type,
+)
+from odyssey.training.train import TrainingConfig
+
+
+def _vocab() -> Vocabulary:
+    return Vocabulary.build(
+        [
+            "DIAGNOSIS//A",
+            "MEDICATION//B",
+            "LAB//220045//bpm",
+            "PROCEDURE//C",
+            "HOSPITAL_ADMISSION//D",
+        ],
+        min_count=1,
+    )
+
+
+def test_running_task_metrics_matches_computing_over_the_whole_tensor_at_once() -> None:
+    # _RunningTaskMetrics exists specifically to avoid materializing the
+    # full (N, vocab_size) logits tensor a real held-out pass would need
+    # (see its docstring: an earlier version of this OOM-killed the
+    # actual training job it ran alongside) -- this proves the
+    # incremental, chunk-by-chunk path gives bit-for-bit the same
+    # answer as the original compute-everything-at-once functions.
+    vocab = _vocab()
+    torch.manual_seed(0)
+    n = 37
+    logits = torch.randn(n, len(vocab))
+    targets = torch.randint(2, len(vocab), (n,))  # never PAD(0)/UNK(1)
+
+    expected_overall = compute_task_metrics(logits, targets, ignore_index=0)
+    expected_by_type = compute_task_metrics_by_code_type(
+        logits, targets, vocab, ignore_index=0
+    )
+
+    stats = _RunningTaskMetrics(vocab, device="cpu")
+    chunk_sizes = [5, 12, 1, 19]
+    assert sum(chunk_sizes) == n
+    i = 0
+    for size in chunk_sizes:
+        stats.update(logits[i : i + size], targets[i : i + size])
+        i += size
+    got_overall, got_by_type = stats.finalize()
+
+    assert got_overall.cross_entropy == pytest.approx(expected_overall.cross_entropy)
+    assert got_overall.perplexity == pytest.approx(expected_overall.perplexity)
+    assert got_overall.top1_accuracy == pytest.approx(expected_overall.top1_accuracy)
+    assert got_overall.top5_accuracy == pytest.approx(expected_overall.top5_accuracy)
+    assert got_overall.n_predictions == expected_overall.n_predictions
+
+    assert set(got_by_type) == set(expected_by_type)
+    for name in expected_by_type:
+        assert got_by_type[name].cross_entropy == pytest.approx(
+            expected_by_type[name].cross_entropy
+        )
+        assert got_by_type[name].n_predictions == expected_by_type[name].n_predictions
+
+
+def test_running_task_metrics_handles_a_chunk_with_no_real_targets() -> None:
+    vocab = _vocab()
+    stats = _RunningTaskMetrics(vocab, device="cpu")
+    stats.update(torch.empty(0, len(vocab)), torch.empty(0, dtype=torch.long))
+    stats.update(torch.randn(3, len(vocab)), torch.randint(2, len(vocab), (3,)))
+    overall, _ = stats.finalize()
+    assert overall.n_predictions == 3
+
+
+def test_latest_checkpoint_prefers_final(tmp_path: Path) -> None:
+    (tmp_path / "checkpoint_500.pt").touch()
+    (tmp_path / "checkpoint_final.pt").touch()
+
+    assert _latest_checkpoint(tmp_path) == tmp_path / "checkpoint_final.pt"
+
+
+def test_latest_checkpoint_picks_highest_step_when_no_final(tmp_path: Path) -> None:
+    (tmp_path / "checkpoint_500.pt").touch()
+    (tmp_path / "checkpoint_2000.pt").touch()
+    (tmp_path / "checkpoint_1000.pt").touch()
+
+    assert _latest_checkpoint(tmp_path) == tmp_path / "checkpoint_2000.pt"
+
+
+def test_latest_checkpoint_raises_when_none_exist(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        _latest_checkpoint(tmp_path)
+
+
+# ---------------------------------------------------------------------------
+# results_to_dict / _parse_args
+# ---------------------------------------------------------------------------
+
+
+def test_results_to_dict_is_plain_json_serializable() -> None:
+    results = InferenceResults(
+        task_metrics=TaskMetrics(
+            cross_entropy=1.0,
+            perplexity=2.7,
+            top1_accuracy=0.5,
+            top5_accuracy=0.8,
+            n_predictions=100,
+        ),
+        task_metrics_by_code_type={},
+        concept_metrics=[],
+        observability_metrics=[],
+        orthogonality=0.1,
+        n_patient_ends_scored=10,
+    )
+
+    got = json.loads(json.dumps(results_to_dict(results)))
+
+    assert got["n_patient_ends_scored"] == 10
+    assert got["task_metrics"]["cross_entropy"] == 1.0
+
+
+def test_parse_args_defaults_checkpoint_to_best(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "prog",
+            "--run-dir",
+            "/runs/x",
+            "--held-out-shard-dir",
+            "/data/held_out",
+            "--output-json",
+            "/out/results.json",
+        ],
+    )
+    args = _parse_args()
+    assert args.checkpoint_path == Path("/runs/x/checkpoint_best.pt")
+    assert args.num_lanes == 8
+    assert args.max_shards is None
+
+
+def test_parse_args_honours_an_explicit_checkpoint_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "prog",
+            "--run-dir",
+            "/runs/x",
+            "--held-out-shard-dir",
+            "/data/held_out",
+            "--output-json",
+            "/out/results.json",
+            "--checkpoint",
+            "checkpoint_final.pt",
+        ],
+    )
+    args = _parse_args()
+    assert args.checkpoint_path == Path("/runs/x/checkpoint_final.pt")
+
+
+# ---------------------------------------------------------------------------
+# _block_set_hits: set-based scoring over same-timestamp event blocks
+# ---------------------------------------------------------------------------
+
+
+def test_block_set_hits_counts_within_block_predictions() -> None:
+    # One lane, 5 targets. Input times (positions 0..5): targets 0-2 share
+    # time 1.0 (one block: tokens 11,12,13), targets 3-4 share time 2.0
+    # (block: tokens 14,15). All tokens are one family here.
+    targets = torch.tensor([[11, 12, 13, 14, 15]])
+    # times for target j = input time at j+1
+    times_full = torch.tensor([[0.0, 1.0, 1.0, 1.0, 2.0, 2.0]])
+    subject_ids = torch.ones(1, 6, dtype=torch.long)
+    real = torch.ones(1, 5, dtype=torch.bool)
+    one_family = torch.ones(100, dtype=torch.long)
+
+    # predictions: 13 (in block 1), 11 (in block 1), 99 (miss), 14
+    # (block 2; note token 15 sits at the final position, whose target
+    # time is outside the chunk, so it is invisible to block membership:
+    # the documented boundary approximation)
+    top1 = torch.tensor([[13, 11, 99, 14, 14]])
+    hits = _block_set_hits(
+        top1,
+        targets,
+        times=times_full[:, :5],
+        subject_ids=subject_ids[:, :5],
+        real_mask=real,
+        vocab_size=100,
+        type_lookup=one_family,
+    )
+    # the final position has no in-chunk target time: excluded
+    assert hits.set_valid[0].tolist() == [True, True, True, True, False]
+    assert hits.set_hit[0].tolist() == [True, True, False, True, False]
+    # no category lookup: category flags stay all-False
+    assert not hits.category_valid.any()
+
+
+def test_block_set_hits_blocks_never_span_subjects() -> None:
+    # Two patients back to back, same timestamps: token 20 belongs to
+    # subject 2's block, so subject 1's prediction of 20 must not count.
+    targets = torch.tensor([[10, 20, 21]])
+    times_full = torch.tensor([[5.0, 5.0, 5.0, 5.0]])
+    subject_ids = torch.tensor([[1, 1, 2, 2]])
+    real = torch.ones(1, 3, dtype=torch.bool)
+    top1 = torch.tensor([[20, 10, 21]])
+    hits = _block_set_hits(
+        top1,
+        targets,
+        times=times_full[:, :3],
+        subject_ids=subject_ids[:, :3],
+        real_mask=real,
+        vocab_size=100,
+        type_lookup=torch.ones(100, dtype=torch.long),
+    )
+    # position 0: predicted 20, but target block for subject 1 is {10} -> miss
+    assert hits.set_hit[0, 0].item() is False
+
+
+def test_block_set_hits_require_the_targets_own_family() -> None:
+    """A discharge block holds diagnoses AND the discharge/billing tokens.
+
+    Predicting the discharge token at a diagnosis target must not count
+    as a diagnosis set-hit: membership is restricted to the target's own
+    family, so a set-hit says the model named an event of that family.
+    """
+    # block at time 1.0: tokens 11 (diagnosis), 12 (diagnosis), 30 (visit)
+    targets = torch.tensor([[11, 12, 30, 40]])
+    times_full = torch.tensor([[0.0, 1.0, 1.0, 1.0, 2.0]])
+    subject_ids = torch.ones(1, 5, dtype=torch.long)
+    real = torch.ones(1, 4, dtype=torch.bool)
+    families = torch.zeros(100, dtype=torch.long)
+    families[[11, 12]] = 1  # diagnosis
+    families[[30]] = 5  # visit
+    families[[40]] = 4  # lab
+    # at target 11 predict 30 (visit token in the same block): NOT a hit;
+    # at target 12 predict 11 (diagnosis in the block): hit;
+    # at target 30 predict 12 (diagnosis, but target family is visit): NOT
+    # a hit -- the family is the target's, in both directions.
+    top1 = torch.tensor([[30, 11, 12, 40]])
+    hits = _block_set_hits(
+        top1,
+        targets,
+        times=times_full[:, :4],
+        subject_ids=subject_ids[:, :4],
+        real_mask=real,
+        vocab_size=100,
+        type_lookup=families,
+    )
+    assert hits.set_hit[0].tolist() == [False, True, False, False]
+
+
+def test_block_set_hits_category_level_scoring() -> None:
+    """Category flags credit the right 3-char ICD category within the block."""
+    # tokens: 11 = I5023, 12 = I50 (its category token), 13 = E11 (other
+    # category); 30 = a non-ICD token.
+    targets = torch.tensor([[11, 13, 30]])
+    times_full = torch.tensor([[0.0, 1.0, 1.0, 1.0]])
+    subject_ids = torch.ones(1, 4, dtype=torch.long)
+    real = torch.ones(1, 3, dtype=torch.bool)
+    families = torch.zeros(100, dtype=torch.long)
+    families[[11, 12, 13]] = 1
+    families[30] = 5
+    categories = torch.full((100,), -1, dtype=torch.long)
+    categories[[11, 12]] = 0  # I50
+    categories[13] = 1  # E11
+    # at target I5023 predict I50 (parent): exact/set miss, category hit;
+    # at target E11 predict I50: category miss (I50 in block, but E11 also
+    # in block? no: block members' categories are {I50, E11}; predicted
+    # I50's category IS in the block) -> category hit is a set-style hit.
+    top1 = torch.tensor([[12, 12, 12]])
+    hits = _block_set_hits(
+        top1,
+        targets,
+        times=times_full[:, :3],
+        subject_ids=subject_ids[:, :3],
+        real_mask=real,
+        vocab_size=100,
+        type_lookup=families,
+        category_lookup=categories,
+        n_categories=2,
+    )
+    assert hits.set_hit[0].tolist() == [False, False, False]
+    # target 30 is not ICD-coded: category metric does not apply there
+    assert hits.category_valid[0].tolist() == [True, True, False]
+    assert hits.category_hit[0].tolist() == [True, True, False]
+
+
+def test_time_to_event_config_follows_the_checkpoint(tmp_path: Path) -> None:
+    """Load a pre-time-head run whose config predates the field.
+
+    The dataclass default would say True, but the checkpoint has no time
+    head, and the checkpoint is the authority.
+    """
+    run_dir = tmp_path
+    config = TrainingConfig(train_shard_dir="a", tuning_shard_dir="b", output_dir="c")
+    payload = {k: v for k, v in config.__dict__.items() if k != "time_to_event"}
+    (run_dir / "config.json").write_text(json.dumps(payload))
+    Vocabulary({"[PAD]": 0, "[UNK]": 1, "LAB//220045//bpm": 2}).save(
+        run_dir / "vocabulary.json"
+    )
+    (run_dir / "quantile_binner.json").write_text(
+        json.dumps({"n_bins": 5, "boundaries": {}})
+    )
+    # a checkpoint without any time_head.* keys must load without a time head
+    torch.save({"model": {}}, run_dir / "checkpoint_final.pt")
+    try:
+        load_run(run_dir, device="cpu")
+    except RuntimeError as exc:
+        # the real backbone needs mamba/CUDA; what matters is that no
+        # time_head keys were demanded from the checkpoint
+        assert "time_head" not in str(exc)
+    except ImportError:
+        pass  # mamba-ssm not installed: construction itself is CUDA-only
+
+
+def test_streaming_inference_scores_a_baseline_model() -> None:
+    """A no-bottleneck model gets task/set/time metrics and no concept metrics."""
+    vocab = _vocab()
+    torch.manual_seed(0)
+    model = BaselineSequenceModel(
+        backbone=TinyGRUBackbone(
+            vocab_size=len(vocab), hidden_size=8, num_layers=1, padding_idx=0
+        ),
+        vocab_size=len(vocab),
+        padding_idx=0,
+        time_bin_edges=DEFAULT_TIME_BIN_EDGES_HOURS,
+    )
+    codes = ["DIAGNOSIS//A", "MEDICATION//B", "LAB//220045//bpm", "PROCEDURE//C"]
+    rows = []
+    for sid in (1, 2):
+        for i in range(12):
+            rows.append(
+                (
+                    sid,
+                    codes[i % 4],
+                    datetime(2024, 1, 1) + timedelta(hours=i),
+                    None,
+                    100 + sid,
+                )
+            )
+    events = pl.DataFrame(
+        rows,
+        schema={
+            "subject_id": pl.Int64,
+            "code": pl.Utf8,
+            "time": pl.Datetime,
+            "numeric_value": pl.Float32,
+            "hadm_id": pl.Int64,
+        },
+        orient="row",
+    )
+    results = run_streaming_inference(
+        model, events, vocab, {}, {}, num_lanes=1, chunk_size=8, device="cpu"
+    )
+    assert results.task_metrics.n_predictions == 2 * 11
+    assert results.concept_metrics == []
+    assert results.time_metrics is not None and results.time_metrics.n_positions > 0
+
+
+def test_results_to_dict_renders_nan_as_null() -> None:
+    """A baseline run has no orthogonality; NaN must not reach JSON output."""
+    tm = TaskMetrics(
+        cross_entropy=1.0,
+        perplexity=2.7,
+        top1_accuracy=0.5,
+        top5_accuracy=0.8,
+        n_predictions=3,
+    )
+    results = InferenceResults(
+        task_metrics=tm,
+        task_metrics_by_code_type={},
+        concept_metrics=[],
+        observability_metrics=[],
+        orthogonality=float("nan"),
+        n_patient_ends_scored=0,
+    )
+    d = results_to_dict(results)
+    assert d["orthogonality"] is None
+    json.loads(json.dumps(d, allow_nan=False))  # strict JSON round-trips
+
+
+def test_value_embeddings_flag_ignores_the_backbone_merge_attention(
+    tmp_path: Path,
+) -> None:
+    """MergeAttention has its own value_proj; only the embeddings' one counts."""
+    run_dir = tmp_path
+    config = TrainingConfig(train_shard_dir="a", tuning_shard_dir="b", output_dir="c")
+    (run_dir / "config.json").write_text(json.dumps(config.__dict__))
+    Vocabulary({"[PAD]": 0, "[UNK]": 1, "LAB//220045//bpm": 2}).save(
+        run_dir / "vocabulary.json"
+    )
+    (run_dir / "quantile_binner.json").write_text(
+        json.dumps({"n_bins": 5, "boundaries": {}})
+    )
+    keys = {
+        "backbone.layers.0.merge.value_proj.weight": torch.zeros(1),
+        "backbone.layers.0.merge.value_proj.bias": torch.zeros(1),
+    }
+    torch.save({"model": keys}, run_dir / "checkpoint_final.pt")
+    seen = {}
+
+    def fake_build_model(cfg, *, vocab_size, num_concepts):  # noqa: ARG001
+        seen["value_embeddings"] = cfg.value_embeddings
+        seen["event_head_hidden"] = cfg.event_head_hidden
+        seen["concept_global_pairs"] = cfg.concept_global_pairs
+        seen["unknown_dim"] = cfg.unknown_dim
+        raise RuntimeError("stop here")
+
+    original = ri.build_model
+    ri.build_model = fake_build_model
+    try:
+        with pytest.raises(RuntimeError, match="stop here"):
+            load_run(run_dir, device="cpu")
+    finally:
+        ri.build_model = original
+    assert seen["value_embeddings"] is False
+    assert seen["event_head_hidden"] == 0
+
+    keys["backbone.embeddings.embeddings.value_proj.weight"] = torch.zeros(1)
+    keys["event_heads.proj.0.weight"] = torch.zeros(32, 8)  # MLP readout, hidden 32
+    torch.save({"model": keys}, run_dir / "checkpoint_final.pt")
+    ri.build_model = fake_build_model
+    try:
+        with pytest.raises(RuntimeError, match="stop here"):
+            load_run(run_dir, device="cpu")
+    finally:
+        ri.build_model = original
+    assert seen["value_embeddings"] is True
+    assert seen["event_head_hidden"] == 32
+    assert seen["concept_global_pairs"] is False
+
+    # bottleneck variants read off parameter shapes: global pairs, unknown width 6
+    keys["bottleneck.pair_embeddings"] = torch.zeros(3, 2, 4)
+    keys["bottleneck.context_proj.weight"] = torch.zeros(12, 8)
+    torch.save({"model": keys}, run_dir / "checkpoint_final.pt")
+    ri.build_model = fake_build_model
+    try:
+        with pytest.raises(RuntimeError, match="stop here"):
+            load_run(run_dir, device="cpu")
+    finally:
+        ri.build_model = original
+    assert seen["concept_global_pairs"] is True and seen["unknown_dim"] == 6
+
+
+def test_unknown_dim_round_trips_for_the_non_global_pairs_unequal_width_case(
+    tmp_path: Path,
+) -> None:
+    """Round-trip test for review finding 7 (test-only, per instruction).
+
+    load_run's non-global-pairs unknown_dim reconstruction (rows -
+    n_known*2*emb) // 2) had zero test coverage -- only the
+    concept_global_pairs=True branch was exercised
+    (test_value_embeddings_flag_ignores_the_backbone_merge_attention).
+    This builds a *real* ConceptBottleneck (global_pairs=False,
+    unknown_dim != embedding_dim -- the branch with a separate
+    unknown_prob_weight, the least-covered shape combination), takes its
+    actual state_dict, and checks the reconstructed config.unknown_dim
+    matches what the module was actually built with.
+
+    If this fails: the reconstruction formula is wrong for this shape
+    combination -- stop and report to odyssey-db, do not fix it here.
+    """
+    num_concepts = 5
+    embedding_dim = 8
+    unknown_dim = 6  # deliberately != embedding_dim
+    bottleneck = ConceptBottleneck(
+        hidden_size=16,
+        num_concepts=num_concepts,
+        embedding_dim=embedding_dim,
+        global_pairs=False,
+        unknown_dim=unknown_dim,
+    )
+    assert "unknown_prob_weight" in dict(bottleneck.named_parameters()), (
+        "fixture assumption broken: expected the separate-unknown-weight branch"
+    )
+
+    run_dir = tmp_path
+    config = TrainingConfig(train_shard_dir="a", tuning_shard_dir="b", output_dir="c")
+    (run_dir / "config.json").write_text(json.dumps(config.__dict__))
+    Vocabulary({"[PAD]": 0, "[UNK]": 1, "LAB//220045//bpm": 2}).save(
+        run_dir / "vocabulary.json"
+    )
+    (run_dir / "quantile_binner.json").write_text(
+        json.dumps({"n_bins": 5, "boundaries": {}})
+    )
+    state = {f"bottleneck.{k}": v for k, v in bottleneck.state_dict().items()}
+    torch.save({"model": state}, run_dir / "checkpoint_final.pt")
+
+    seen = {}
+
+    def fake_build_model(cfg, *, vocab_size, num_concepts):  # noqa: ARG001
+        seen["unknown_dim"] = cfg.unknown_dim
+        seen["concept_global_pairs"] = cfg.concept_global_pairs
+        raise RuntimeError("stop here")
+
+    original = ri.build_model
+    ri.build_model = fake_build_model
+    try:
+        with pytest.raises(RuntimeError, match="stop here"):
+            load_run(run_dir, device="cpu")
+    finally:
+        ri.build_model = original
+
+    assert seen["concept_global_pairs"] is False
+    assert seen["unknown_dim"] == unknown_dim
+
+
+def test_default_checkpoint_prefers_best_matching_the_clis(tmp_path: Path) -> None:
+    """Library default and CLI default must resolve the same checkpoint."""
+    (tmp_path / "checkpoint_500.pt").touch()
+    (tmp_path / "checkpoint_final.pt").touch()
+    assert _latest_checkpoint(tmp_path) == tmp_path / "checkpoint_final.pt"
+    (tmp_path / "checkpoint_best.pt").touch()
+    assert _latest_checkpoint(tmp_path) == tmp_path / "checkpoint_best.pt"

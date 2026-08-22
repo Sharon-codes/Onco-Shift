@@ -1,0 +1,43 @@
+# Python Virtual Environment
+.venv/
+env/
+venv/
+ENV/
+*.venv
+
+# Python Byte Code & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Distribution / Packaging
+build/
+devel/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Next.js & Node Web Platform
+web_platform/node_modules/
+web_platform/.next/
+web_platform/out/
+web_platform/.vercel/
+web_platform/*.log
+
+# Large Checkpoints (>100MB) & Large HDF5 Archives
+models/checkpoints/
+*.h5
+updated_dataset/*.h5
+*.log
+.DS_Store

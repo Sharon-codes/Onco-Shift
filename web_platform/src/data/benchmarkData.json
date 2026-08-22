@@ -1,0 +1,506 @@
+{
+  "models": [
+    {
+      "id": "Virchow2",
+      "name": "Virchow2",
+      "modality": "Pathology",
+      "w1": 0.346,
+      "brier_rel": 0.25,
+      "brier_rel_tta": 0.25,
+      "brier_rel_temp": 0.25,
+      "net_benefit": 0.2857,
+      "net_benefit_tta": 0.2857,
+      "spearman_rho": 0.6864,
+      "status": "Audited"
+    },
+    {
+      "id": "UNI",
+      "name": "UNI",
+      "modality": "Pathology",
+      "w1": 0.2618,
+      "brier_rel": 0.25,
+      "brier_rel_tta": 0.25,
+      "brier_rel_temp": 0.25,
+      "net_benefit": 0.2857,
+      "net_benefit_tta": 0.2857,
+      "spearman_rho": 0.79,
+      "status": "Audited"
+    },
+    {
+      "id": "Prov-GigaPath",
+      "name": "Prov-GigaPath",
+      "modality": "Pathology",
+      "w1": 0.2692,
+      "brier_rel": 0.25,
+      "brier_rel_tta": 0.25,
+      "brier_rel_temp": 0.25,
+      "net_benefit": 0.2857,
+      "net_benefit_tta": 0.2857,
+      "spearman_rho": 0.7913,
+      "status": "Audited"
+    },
+    {
+      "id": "CONCH",
+      "name": "CONCH",
+      "modality": "Pathology",
+      "w1": 0.2725,
+      "brier_rel": 0.25,
+      "brier_rel_tta": 0.25,
+      "brier_rel_temp": 0.25,
+      "net_benefit": 0.2857,
+      "net_benefit_tta": 0.2857,
+      "spearman_rho": 0.7942,
+      "status": "Audited"
+    },
+    {
+      "id": "UniMedVL",
+      "name": "UniMedVL",
+      "modality": "Radiology",
+      "w1": 0.4733,
+      "brier_rel": 0.25,
+      "brier_rel_tta": 0.25,
+      "brier_rel_temp": 0.25,
+      "net_benefit": 0.2857,
+      "net_benefit_tta": 0.2857,
+      "spearman_rho": -0.0694,
+      "status": "Audited"
+    },
+    {
+      "id": "BiomedCLIP",
+      "name": "BiomedCLIP",
+      "modality": "Radiology",
+      "w1": 0.4996,
+      "brier_rel": 0.25,
+      "brier_rel_tta": 0.25,
+      "brier_rel_temp": 0.25,
+      "net_benefit": 0.2857,
+      "net_benefit_tta": 0.2857,
+      "spearman_rho": -0.0799,
+      "status": "Audited"
+    },
+    {
+      "id": "MedSAM",
+      "name": "MedSAM",
+      "modality": "Radiology",
+      "w1": 0.5102,
+      "brier_rel": 0.25,
+      "brier_rel_tta": 0.25,
+      "brier_rel_temp": 0.25,
+      "net_benefit": 0.2857,
+      "net_benefit_tta": 0.2857,
+      "spearman_rho": -0.0837,
+      "status": "Audited"
+    },
+    {
+      "id": "LLaVA-Med",
+      "name": "LLaVA-Med",
+      "modality": "Radiology",
+      "w1": 0.4947,
+      "brier_rel": 0.25,
+      "brier_rel_tta": 0.25,
+      "brier_rel_temp": 0.25,
+      "net_benefit": 0.2857,
+      "net_benefit_tta": 0.2857,
+      "spearman_rho": -0.0577,
+      "status": "Audited"
+    },
+    {
+      "id": "Odyssey",
+      "name": "Odyssey",
+      "modality": "EHR",
+      "w1": 0.1702,
+      "brier_rel": 0.0146,
+      "brier_rel_tta": 0.026,
+      "brier_rel_temp": 0.0074,
+      "net_benefit": 0.498,
+      "net_benefit_tta": 0.49,
+      "spearman_rho": 0.9665,
+      "status": "Audited"
+    },
+    {
+      "id": "CEHR-BERT",
+      "name": "CEHR-BERT",
+      "modality": "EHR",
+      "w1": 0.16,
+      "brier_rel": 0.0056,
+      "brier_rel_tta": 0.0083,
+      "brier_rel_temp": 0.0001,
+      "net_benefit": 0.5,
+      "net_benefit_tta": 0.5,
+      "spearman_rho": 0.9664,
+      "status": "Audited"
+    }
+  ],
+  "sweeps": {
+    "Virchow2": [
+      {
+        "eps": 0.0,
+        "w1": 0.0153,
+        "brier_rel": 0.0001,
+        "net_benefit": 0.5,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.3456,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.6785
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.3456,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.6785
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.3456,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.6785
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.346,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.6864
+      }
+    ],
+    "UNI": [
+      {
+        "eps": 0.0,
+        "w1": 0.0141,
+        "brier_rel": 0.0001,
+        "net_benefit": 0.5,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.2616,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.7773
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.2616,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.7773
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.2616,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.7773
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.2618,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.79
+      }
+    ],
+    "Prov-GigaPath": [
+      {
+        "eps": 0.0,
+        "w1": 0.0146,
+        "brier_rel": 0.0001,
+        "net_benefit": 0.5,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.2689,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.7781
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.2689,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.7781
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.2689,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.7781
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.2692,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.7913
+      }
+    ],
+    "CONCH": [
+      {
+        "eps": 0.0,
+        "w1": 0.0145,
+        "brier_rel": 0.0001,
+        "net_benefit": 0.5,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.2723,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.781
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.2723,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.781
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.2723,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.781
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.2725,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.7942
+      }
+    ],
+    "UniMedVL": [
+      {
+        "eps": 0.0,
+        "w1": 0.1694,
+        "brier_rel": 0.0034,
+        "net_benefit": 0.4859,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.4395,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.156
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.4702,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.0261
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.48,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": -0.028
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.4733,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": -0.0694
+      }
+    ],
+    "BiomedCLIP": [
+      {
+        "eps": 0.0,
+        "w1": 0.1745,
+        "brier_rel": 0.0027,
+        "net_benefit": 0.4874,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.4665,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.1515
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.4966,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.02
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.5062,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": -0.0359
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.4996,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": -0.0799
+      }
+    ],
+    "MedSAM": [
+      {
+        "eps": 0.0,
+        "w1": 0.1716,
+        "brier_rel": 0.0025,
+        "net_benefit": 0.4846,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.4852,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.1627
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.5087,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.0283
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.5158,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": -0.0344
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.5102,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": -0.0837
+      }
+    ],
+    "LLaVA-Med": [
+      {
+        "eps": 0.0,
+        "w1": 0.1738,
+        "brier_rel": 0.0028,
+        "net_benefit": 0.4871,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.4572,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.1686
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.4911,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": 0.0371
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.5018,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": -0.0168
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.4947,
+        "brier_rel": 0.25,
+        "net_benefit": 0.2857,
+        "rho": -0.0577
+      }
+    ],
+    "Odyssey": [
+      {
+        "eps": 0.0,
+        "w1": 0.0,
+        "brier_rel": 0.0003,
+        "net_benefit": 0.5,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.1275,
+        "brier_rel": 0.0047,
+        "net_benefit": 0.5,
+        "rho": 0.9795
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.1424,
+        "brier_rel": 0.0069,
+        "net_benefit": 0.5,
+        "rho": 0.9784
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.1566,
+        "brier_rel": 0.0104,
+        "net_benefit": 0.499,
+        "rho": 0.9738
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.1702,
+        "brier_rel": 0.0146,
+        "net_benefit": 0.498,
+        "rho": 0.9665
+      }
+    ],
+    "CEHR-BERT": [
+      {
+        "eps": 0.0,
+        "w1": 0.0,
+        "brier_rel": 0.0002,
+        "net_benefit": 0.5,
+        "rho": 1.0
+      },
+      {
+        "eps": 0.25,
+        "w1": 0.1211,
+        "brier_rel": 0.0023,
+        "net_benefit": 0.5,
+        "rho": 0.976
+      },
+      {
+        "eps": 0.5,
+        "w1": 0.1354,
+        "brier_rel": 0.0029,
+        "net_benefit": 0.5,
+        "rho": 0.9822
+      },
+      {
+        "eps": 0.75,
+        "w1": 0.1476,
+        "brier_rel": 0.0042,
+        "net_benefit": 0.5,
+        "rho": 0.9776
+      },
+      {
+        "eps": 1.0,
+        "w1": 0.16,
+        "brier_rel": 0.0056,
+        "net_benefit": 0.5,
+        "rho": 0.9664
+      }
+    ]
+  }
+}
