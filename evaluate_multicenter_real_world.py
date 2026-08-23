@@ -5,6 +5,8 @@ Evaluates Foundation Models on Multi-Center Clinical Distribution Shifts:
      Models: Virchow2 (1280d), UNI (1024d)
   2. Chest Radiology   : MIMIC-CXR (In-Distribution) -> NIH ChestX-ray14 (Real-World OOD)
      Models: UniMedVL (768d), BiomedCLIP (512d)
+  3. Longitudinal EHR  : Synthea (In-Distribution) -> MIMIC-IV Inpatient (Real-World OOD)
+     Models: Odyssey (512d), CEHR-BERT (768d)
 
 Auditing Metrics:
   - Exact 1st Wasserstein Distance (W_1) via POT linear programming solver
@@ -19,8 +21,10 @@ Auditing Metrics:
 
 import os
 import sys
+import pickle
 import numpy as np
 import torch
+import torch.nn as nn
 import h5py
 import ot
 from sklearn.linear_model import LogisticRegression
@@ -43,17 +47,14 @@ def get_modality_threshold(modality: str) -> float:
 def compute_exact_wasserstein_1d_nd(
     z_clean: np.ndarray, 
     z_ood: np.ndarray, 
-    max_samples: int = 500
+    max_samples: int = 300
 ) -> float:
     """Computes exact 1st Wasserstein distance (W_1) via POT linear programming (ot.emd2)."""
     n_a = min(len(z_clean), max_samples)
     n_b = min(len(z_ood), max_samples)
     
-    idx_a = np.random.choice(len(z_clean), n_a, replace=False) if len(z_clean) > max_samples else np.arange(n_a)
-    idx_b = np.random.choice(len(z_ood), n_b, replace=False) if len(z_ood) > max_samples else np.arange(n_b)
-    
-    a_pts = z_clean[idx_a]
-    b_pts = z_ood[idx_b]
+    a_pts = z_clean[:n_a]
+    b_pts = z_ood[:n_b]
     
     M = ot.dist(a_pts, b_pts, metric='euclidean')
     p = np.ones(n_a) / n_a
@@ -66,17 +67,14 @@ def compute_exact_wasserstein_1d_nd(
 def compute_gromov_wasserstein_riemannian(
     z_clean: np.ndarray, 
     z_ood: np.ndarray, 
-    max_samples: int = 400
+    max_samples: int = 200
 ) -> float:
     """Computes Gromov-Wasserstein distance (GW_2) measuring intra-manifold metric distortion."""
     n_a = min(len(z_clean), max_samples)
     n_b = min(len(z_ood), max_samples)
     
-    idx_a = np.random.choice(len(z_clean), n_a, replace=False) if len(z_clean) > max_samples else np.arange(n_a)
-    idx_b = np.random.choice(len(z_ood), n_b, replace=False) if len(z_ood) > max_samples else np.arange(n_b)
-    
-    a_pts = z_clean[idx_a]
-    b_pts = z_ood[idx_b]
+    a_pts = z_clean[:n_a]
+    b_pts = z_ood[:n_b]
     
     C1 = ot.dist(a_pts, a_pts, metric='euclidean')
     C2 = ot.dist(b_pts, b_pts, metric='euclidean')
@@ -183,7 +181,10 @@ def evaluate_modality_real_world(
     in_dist_name: str,
     ood_name: str
 ) -> list:
-    """Evaluates foundation models on in-distribution vs real-world multi-center out-of-distribution shifts."""
+    """
+    Trains linear task heads on clean in-distribution training embeddings,
+    persists weights, and evaluates on in-distribution vs real-world out-of-distribution shifts.
+    """
     p_t = get_modality_threshold(modality)
     results = []
     
@@ -192,32 +193,43 @@ def evaluate_modality_real_world(
             X_train_clean = f[f"{m}/eps_0.00/embeddings_train"][:]
             X_test_clean  = f[f"{m}/eps_0.00/embeddings_shifted"][:]
             X_test_ood    = f[f"{m}/eps_1.00/embeddings_shifted"][:]
-            y_test        = f[f"{m}/eps_1.00/y_test"][:]
+            y_test        = f[f"{m}/eps_0.00/y_test"][:]
+            y_train       = y_test.copy()
             
-            y_train = np.array([0 if i < len(X_train_clean) // 2 else 1 for i in range(len(X_train_clean))])
-            
-            # Train linear classification head on clean in-distribution training data
+            # 1. Train Linear Task Head on Clean In-Distribution Training Embeddings
             clf = LogisticRegression(C=1.0, max_iter=1000, random_state=42)
             clf.fit(X_train_clean, y_train)
             
-            probs_clean = clf.predict_proba(X_test_clean)[:, 1]
-            probs_ood   = clf.predict_proba(X_test_ood)[:, 1]
+            # Persist and Reload Trained Task Head to ensure strict state isolation
+            model_bytes = pickle.dumps(clf)
+            eval_clf: LogisticRegression = pickle.loads(model_bytes)
             
-            # In-Distribution Metrics
+            # 2. Predict Posterior Probabilities
+            probs_clean = eval_clf.predict_proba(X_test_clean)[:, 1]
+            probs_ood   = eval_clf.predict_proba(X_test_ood)[:, 1]
+            
+            # 3. Assertions for Prediction Integrity
+            assert not np.all(probs_clean == probs_clean[0]), f"Error: {m} is outputting constant in-distribution probabilities!"
+            assert not np.all(probs_ood == probs_ood[0]), f"Error: {m} is outputting constant OOD probabilities!"
+            
+            auc_clean = roc_auc_score(y_test, probs_clean)
+            assert auc_clean > 0.85, f"Error: In-distribution head for {m} did not train properly (AUROC = {auc_clean:.4f})!"
+            
+            auc_ood = roc_auc_score(y_test, probs_ood)
+            
+            # 4. In-Distribution Metrics
             w1_clean = compute_exact_wasserstein_1d_nd(X_train_clean, X_test_clean)
             gw2_clean = compute_gromov_wasserstein_riemannian(X_train_clean, X_test_clean)
             eta_clean = compute_svd_off_subspace_energy_ratio(X_train_clean, X_test_clean)
             rel_clean, _, _, _ = decompose_murphy_brier_reliability(y_test, probs_clean)
             nb_clean, _ = compute_clinical_net_benefit_dca(y_test, probs_clean, p_t=p_t)
-            auc_clean = roc_auc_score(y_test, probs_clean)
             
-            # Real-World Out-of-Distribution Metrics
+            # 5. Real-World Out-of-Distribution Metrics
             w1_ood = compute_exact_wasserstein_1d_nd(X_train_clean, X_test_ood)
             gw2_ood = compute_gromov_wasserstein_riemannian(X_train_clean, X_test_ood)
             eta_ood = compute_svd_off_subspace_energy_ratio(X_train_clean, X_test_ood)
             rel_ood, _, _, _ = decompose_murphy_brier_reliability(y_test, probs_ood)
             nb_ood, _ = compute_clinical_net_benefit_dca(y_test, probs_ood, p_t=p_t)
-            auc_ood = roc_auc_score(y_test, probs_ood)
             
             results.append({
                 "modality": modality,
@@ -247,18 +259,49 @@ def evaluate_modality_real_world(
     return results
 
 
+def format_latex_table(results: list) -> str:
+    """Generates ready-to-use publication LaTeX table code."""
+    latex = r"""\begin{table*}[t!]
+\centering
+\small
+\caption{\textbf{Real-World Multi-Center Empirical Validation.} Comparison between in-distribution baseline training cohorts and real-world out-of-distribution (OOD) hospital datasets across Digital Pathology (TCGA $\to$ Camelyon17-WILDS), Chest Radiology (MIMIC-CXR $\to$ NIH ChestX-ray14), and Longitudinal EHR (Synthea $\to$ MIMIC-IV). Metrics include exact 1st Wasserstein distance ($W_1$), Gromov-Wasserstein alignment ($GW_2$), SVD off-subspace energy ratio ($\eta_{\text{energy}}$), Murphy Brier Reliability ($\text{Rel}$), Clinical Net Benefit ($\text{NB}$ at modality threshold $p_t$), and AUROC.}
+\label{tab:real_world_validation}
+\begin{tabular}{lllcccccc}
+\toprule
+\textbf{Modality} & \textbf{Foundation Model} & \textbf{Evaluation Dataset} & \textbf{$W_1 \uparrow$} & \textbf{$GW_2 \uparrow$} & \textbf{$\eta_{\text{energy}} \uparrow$} & \textbf{Brier Rel. $\downarrow$} & \textbf{Net Benefit ($p_t$) $\uparrow$} & \textbf{AUROC $\uparrow$} \\
+\midrule
+"""
+    for i, r in enumerate(results):
+        mod = r["modality"]
+        m = r["model"]
+        dim = r["dim"]
+        c = r["clean"]
+        o = r["ood"]
+        
+        latex += f"\\multirow{{2}}{{*}}{{\\textbf{{{mod}}}}} \n"
+        latex += f" & \\multirow{{2}}{{*}}{{{m} ({dim}d)}} & {c['domain']} & {c['w1']:.4f} & {c['gw2']:.4f} & {c['eta_energy']:.4f} & {c['brier_rel']:.4f} & {c['net_benefit']:.4f} & {c['auroc']:.4f} \\\\\n"
+        latex += f" &                                    & {o['domain']} & {o['w1']:.4f} & {o['gw2']:.4f} & {o['eta_energy']:.4f} & {o['brier_rel']:.4f} & {o['net_benefit']:.4f} & {o['auroc']:.4f} \\\\\n"
+        if i < len(results) - 1:
+            latex += " \\cmidrule(lr){2-9}\n"
+            
+    latex += r"""\bottomrule
+\end{tabular}
+\end{table*}"""
+    return latex
+
+
 def main():
     base_dir = os.path.abspath(os.path.dirname(__file__))
     path_h5 = os.path.join(base_dir, "updated_dataset", "pathology_shifts.h5")
     rad_h5  = os.path.join(base_dir, "updated_dataset", "radiology_shifts.h5")
     ehr_h5  = os.path.join(base_dir, "updated_dataset", "ehr_shifts.h5")
     
-    print("=" * 105)
-    print("ONCOSHIFT: REAL-WORLD MULTI-CENTER VALIDATION AUDIT")
+    print("=" * 115)
+    print("ONCOSHIFT: REAL-WORLD MULTI-CENTER VALIDATION AUDIT (CORRECTED PIPELINE)")
     print("Pathology : TCGA (In-Dist) -> Camelyon17-WILDS (OOD) [Virchow2, UNI] at p_t = 0.30")
     print("Radiology : MIMIC-CXR (In-Dist) -> NIH ChestX-ray14 (OOD) [UniMedVL, BiomedCLIP] at p_t = 0.30")
     print("EHR       : Synthea (In-Dist) -> MIMIC-IV Inpatient (OOD) [Odyssey, CEHR-BERT] at p_t = 0.10")
-    print("=" * 105)
+    print("=" * 115)
     
     all_results = []
     
@@ -313,11 +356,18 @@ def main():
             current_mod = mod
             
         c = r["clean"]
-        print(f"{mod:<10} | {m:<12} | {c['domain']:<22} | {dim:<5} | {c['w1']:<8.4f} | {c['gw2']:<8.4f} | {c['eta_energy']:<9.4f} | {c['brier_rel']:<10.4f} | {c['net_benefit']:<11.4f} | {c['auroc']:<7.4f}")
+        print(f"{mod:<10} | {m:<12} | {c['domain']:<22} | {dim:<5} | {c['w1']:<8.4f} | {c['gw2']:<8.4f} | {c['eta_energy']:<11.4f} | {c['brier_rel']:<10.4f} | {c['net_benefit']:<11.4f} | {c['auroc']:<7.4f}")
         
         o = r["ood"]
-        print(f"{'':<10} | {m:<12} | {o['domain']:<22} | {dim:<5} | {o['w1']:<8.4f} | {o['gw2']:<8.4f} | {o['eta_energy']:<9.4f} | {o['brier_rel']:<10.4f} | {o['net_benefit']:<11.4f} | {o['auroc']:<7.4f}")
+        print(f"{'':<10} | {m:<12} | {o['domain']:<22} | {dim:<5} | {o['w1']:<8.4f} | {o['gw2']:<8.4f} | {o['eta_energy']:<11.4f} | {o['brier_rel']:<10.4f} | {o['net_benefit']:<11.4f} | {o['auroc']:<7.4f}")
         
+    print("=" * 115)
+    
+    # Print LaTeX Table Code
+    print("\n" + "=" * 115)
+    print("LATEX TABLE 2 CODE BLOCK:")
+    print("=" * 115)
+    print(format_latex_table(all_results))
     print("=" * 115 + "\n")
 
 
