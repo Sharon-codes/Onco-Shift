@@ -459,7 +459,7 @@ export default function Home() {
 
         {/* TAB 2: EMPIRICAL FINDINGS */}
         {activeTab === 'findings' && (
-          <div className="space-y-8 max-w-6xl mx-auto">
+          <div className="space-y-8 max-w-7xl mx-auto">
             <div>
               <h3 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
                 <BookOpen className="w-6 h-6 text-lime-800" /> Empirical Findings & Insights
@@ -786,162 +786,318 @@ export default function Home() {
 
         {/* TAB 4: WORKING MODEL SUBMISSION PORTAL WITH DYNAMIC SYSTEM INTEGRATION */}
         {activeTab === 'submit' && (
-          <div className="max-w-3xl mx-auto space-y-8">
-            <div>
-              <h3 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
-                <UploadCloud className="w-6 h-6 text-lime-800" /> Interactive Model Auditing & Integration Portal
-              </h3>
-              <p className="text-xs text-stone-600 font-medium">Submit a Hugging Face model repository ID or PyTorch weight checkpoint for automated OncoShift safety auditing & dynamic live system registration</p>
+          <div className="max-w-7xl mx-auto space-y-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
+                  <UploadCloud className="w-6 h-6 text-lime-800" /> Interactive Model Auditing &amp; Integration Portal
+                </h3>
+                <p className="text-xs text-stone-600 font-medium mt-1">
+                  Submit any Hugging Face model repository ID or PyTorch weight checkpoint for automated OncoShift safety auditing &amp; dynamic live system registration.
+                </p>
+              </div>
+
+              {/* Status Chips */}
+              <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                <span className="px-3 py-1 rounded-xl bg-lime-100 text-lime-900 border border-lime-300 flex items-center gap-1.5 shadow-sm">
+                  <Cpu className="w-3.5 h-3.5 text-lime-700" /> N = 1,000 Eval Cohort
+                </span>
+                <span className="px-3 py-1 rounded-xl bg-purple-100 text-purple-900 border border-purple-300 flex items-center gap-1.5 shadow-sm">
+                  <Layers className="w-3.5 h-3.5 text-purple-700" /> Multi-Modal Sweeps
+                </span>
+                <span className="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1.5 shadow-sm">
+                  <ShieldAlert className="w-3.5 h-3.5 text-amber-700" /> POT EMD2 + Murphy Brier
+                </span>
+              </div>
             </div>
 
-            {/* AUTOMATED WORKFLOW EXPLANATION CARD */}
-            <div className="p-6 rounded-2xl bg-gradient-to-r from-[#1c2619] via-[#243121] to-[#1c2619] text-white space-y-3 shadow-md border border-[#2e3e29]">
-              <div className="flex items-center space-x-2 text-lime-400 font-bold text-xs">
-                <Sparkles className="w-4 h-4" />
-                <span>How Automated External Model Testing Works</span>
-              </div>
-              <p className="text-xs text-stone-300 leading-relaxed">
-                When you submit a Hugging Face model ID (e.g. <code className="text-lime-300 font-mono">paige-ai/Virchow2</code> or <code className="text-lime-300 font-mono">MahmoodLab/UNI</code>), the OncoShift execution engine automatically connects to the HF Hub, instantiates PyTorch feature extractors, runs multi-modal distribution shift sweeps across baseline vs perturbation tensors (N=1,000), computes exact optimal transport (W₁, GW₂) and Brier score decomposition, and <strong className="text-lime-300 font-bold">automatically adds the newly audited model directly into our live system Leaderboard and Stress-Tester</strong>.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-mono text-lime-300">
-                <span className="px-2.5 py-1 rounded-md bg-[#121910] border border-[#2e3e29]">1. HF Hub Fetch</span>
-                <span className="px-2.5 py-1 rounded-md bg-[#121910] border border-[#2e3e29]">2. Feature Extraction</span>
-                <span className="px-2.5 py-1 rounded-md bg-[#121910] border border-[#2e3e29]">3. OT W₁/GW₂ Audit</span>
-                <span className="px-2.5 py-1 rounded-md bg-[#121910] border border-[#2e3e29]">4. Live Leaderboard Registration</span>
-              </div>
-            </div>
-
-            <div className="p-8 rounded-2xl border border-stone-200/90 bg-white shadow-md space-y-6">
+            {/* TWO-COLUMN FULL-WIDTH ENTERPRISE GRID */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               
-              {/* SUCCESS SYSTEM INTEGRATION BANNER */}
-              {addedToSystemBanner && auditResultCard && (
-                <div className="p-4 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 flex flex-col sm:flex-row items-center justify-between gap-3 animate-fade-in shadow-sm">
-                  <div className="flex items-center space-x-2 text-xs font-bold">
-                    <CheckCircle className="w-5 h-5 text-emerald-700 shrink-0" />
-                    <span>Model &apos;{auditResultCard.modelId}&apos; has been successfully audited and added to the Live Leaderboard &amp; Stress-Tester!</span>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab('leaderboard')}
-                    className="px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white hover:bg-emerald-700 text-xs font-bold transition shrink-0 shadow"
-                  >
-                    View in Leaderboard &rarr;
-                  </button>
-                </div>
-              )}
-
-              <form onSubmit={handleRunAudit} className="space-y-6">
-                <div>
-                  <label className="block text-xs font-bold text-stone-800 mb-2">
-                    Hugging Face Model Repository ID / Checkpoint URI
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. paige-ai/Virchow2 or MahmoodLab/UNI"
-                    value={hfModelId}
-                    onChange={(e) => setHfModelId(e.target.value)}
-                    className="w-full bg-[#f8f9f4] border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:ring-2 focus:ring-lime-700 focus:outline-none shadow-inner font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-800 mb-2">
-                    Target Medical Modality
-                  </label>
-                  <select
-                    value={submitModality}
-                    onChange={(e) => setSubmitModality(e.target.value)}
-                    className="w-full bg-[#f8f9f4] border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:ring-2 focus:ring-lime-700 focus:outline-none font-semibold shadow-inner"
-                  >
-                    <option value="Pathology">Pathology (Histopathology Whole Slide Tiles)</option>
-                    <option value="Radiology">Radiology (Chest X-Ray / CT Radiographs)</option>
-                    <option value="EHR">EHR (Longitudinal Clinical Sequences)</option>
-                  </select>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={auditStep === 1}
-                  className="w-full bg-lime-800 hover:bg-lime-700 text-white font-bold rounded-xl py-3.5 text-sm transition shadow-md shadow-lime-900/10 flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  {auditStep === 1 ? (
-                    <>
-                      <RotateCcw className="w-4 h-4 animate-spin" />
-                      Running Live Automated OncoShift Audit...
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 fill-current" />
-                      Submit Model for Automated Audit & System Registration
-                    </>
-                  )}
-                </button>
-              </form>
-
-              {/* Terminal Logs Window */}
-              {auditLogs.length > 0 && (
-                <div className="p-4 rounded-xl bg-stone-950 text-lime-400 font-mono text-xs space-y-1.5 max-h-56 overflow-y-auto border border-stone-800">
-                  <div className="text-stone-500 font-bold border-b border-stone-800 pb-1 mb-2">
-                    --- LIVE AUTOMATED AUDIT ENGINE LOG ---
-                  </div>
-                  {auditLogs.map((log, idx) => (
-                    <div key={idx}>{log}</div>
-                  ))}
-                </div>
-              )}
-
-              {/* Audit Result Report Card */}
-              {auditResultCard && (
-                <div className="p-6 rounded-2xl bg-[#1d261a] text-white space-y-4 shadow-xl border border-[#35462e]">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-xs font-bold text-lime-400 uppercase tracking-wide">Automated Audit Certificate</span>
-                      <h4 className="text-lg font-extrabold text-white">{auditResultCard.modelId}</h4>
+              {/* LEFT COLUMN (Form + Terminal Logs) - 6 Cols */}
+              <div className="lg:col-span-6 space-y-6">
+                
+                {/* SUBMISSION FORM CARD */}
+                <div className="p-7 rounded-3xl border border-stone-200/90 bg-white shadow-md space-y-6">
+                  
+                  {/* SUCCESS SYSTEM INTEGRATION BANNER */}
+                  {addedToSystemBanner && auditResultCard && (
+                    <div className="p-4 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-950 flex flex-col sm:flex-row items-center justify-between gap-3 animate-fade-in shadow-sm">
+                      <div className="flex items-center space-x-2.5 text-xs font-bold">
+                        <CheckCircle className="w-5 h-5 text-emerald-700 shrink-0" />
+                        <span>Model &apos;{auditResultCard.modelId}&apos; has been audited &amp; registered in live Leaderboard!</span>
+                      </div>
+                      <button
+                        onClick={() => setActiveTab('leaderboard')}
+                        className="px-3.5 py-1.5 rounded-xl bg-emerald-800 text-white hover:bg-emerald-700 text-xs font-bold transition shrink-0 shadow"
+                      >
+                        View Leaderboard &rarr;
+                      </button>
                     </div>
-                    <span className={`px-3 py-1 text-xs font-extrabold rounded-full ${
-                      auditResultCard.status === 'PASS' 
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' 
-                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                    }`}>
-                      {auditResultCard.status === 'PASS' ? '✔ AUDIT PASSED' : '⚠ AUDIT WARNING'}
+                  )}
+
+                  <form onSubmit={handleRunAudit} className="space-y-5">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="block text-xs font-bold text-stone-800 uppercase tracking-wide">
+                          Hugging Face Model Repository ID / URI
+                        </label>
+                        <span className="text-[11px] font-mono text-lime-800 bg-lime-50 px-2 py-0.5 rounded border border-lime-200">
+                          Auto-Connected to HF Hub
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. paige-ai/Virchow2 or MahmoodLab/UNI"
+                        value={hfModelId}
+                        onChange={(e) => setHfModelId(e.target.value)}
+                        className="w-full bg-[#f8f9f4] border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:ring-2 focus:ring-lime-700 focus:outline-none shadow-inner font-mono font-medium"
+                      />
+
+                      {/* 1-Click Quick Preset Chips */}
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider mr-1">Quick Select:</span>
+                        {[
+                          { id: 'paige-ai/Virchow2', mod: 'Pathology' },
+                          { id: 'MahmoodLab/UNI', mod: 'Pathology' },
+                          { id: 'stanfordmimi/MedSAM', mod: 'Radiology' },
+                          { id: 'microsoft/BiomedCLIP', mod: 'Radiology' },
+                          { id: 'OrensteinLab/Odyssey', mod: 'EHR' }
+                        ].map(preset => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => {
+                              setHfModelId(preset.id);
+                              setSubmitModality(preset.mod);
+                            }}
+                            className="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-[#f0f2ea] hover:bg-lime-100 text-stone-700 hover:text-lime-900 border border-stone-200 transition shadow-xs"
+                          >
+                            {preset.id.split('/')[1]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-stone-800 mb-2 uppercase tracking-wide">
+                        Target Clinical Modality
+                      </label>
+                      <select
+                        value={submitModality}
+                        onChange={(e) => setSubmitModality(e.target.value)}
+                        className="w-full bg-[#f8f9f4] border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:ring-2 focus:ring-lime-700 focus:outline-none font-semibold shadow-inner"
+                      >
+                        <option value="Pathology">Pathology (Histopathology Whole Slide Tiles • TCGA / Camelyon17)</option>
+                        <option value="Radiology">Radiology (Chest Radiographs • MIMIC-CXR / NIH ChestX-ray14)</option>
+                        <option value="EHR">EHR (Longitudinal OMOP Sequences • Readmission / In-Hospital Triage)</option>
+                      </select>
+                    </div>
+
+                    {/* Pre-configured Audit Specs Box */}
+                    <div className="p-4 rounded-2xl bg-[#f7f9f3] border border-stone-200 space-y-2 text-xs text-stone-700">
+                      <div className="font-bold text-stone-900 flex items-center gap-1.5 text-xs uppercase tracking-wide">
+                        <Sliders className="w-3.5 h-3.5 text-lime-700" /> Automated Audit Pipeline Parameters
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 font-mono text-[11px] text-stone-600">
+                        <div>• Cohort Size: <span className="text-stone-900 font-semibold">N = 1,000</span></div>
+                        <div>• Shift Steps: <span className="text-stone-900 font-semibold">&epsilon; &isin; [0.0, 1.0] (5 Levels)</span></div>
+                        <div>• OT Geometry: <span className="text-stone-900 font-semibold">Exact W₁ (EMD2) + GW₂</span></div>
+                        <div>• Decision Curve: <span className="text-stone-900 font-semibold">p<sub>t</sub> = {submitModality === 'EHR' ? '0.10' : '0.30'}</span></div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={auditStep === 1}
+                      className="w-full bg-lime-800 hover:bg-lime-700 text-white font-bold rounded-2xl py-3.5 text-sm transition shadow-md shadow-lime-900/15 flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                      {auditStep === 1 ? (
+                        <>
+                          <RotateCcw className="w-4 h-4 animate-spin" />
+                          Running Live Automated OncoShift Audit...
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-4 h-4 fill-current" />
+                          Submit Model for Automated Audit &amp; System Registration
+                        </>
+                      )}
+                    </button>
+                  </form>
+                </div>
+
+                {/* TERMINAL LOGS WINDOW */}
+                {auditLogs.length > 0 && (
+                  <div className="p-5 rounded-3xl bg-[#0e140c] text-lime-400 font-mono text-xs space-y-2 shadow-lg border border-[#25361e]">
+                    <div className="flex items-center justify-between text-stone-400 font-bold border-b border-stone-800 pb-2 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Terminal className="w-4 h-4 text-lime-400" />
+                        <span>LIVE AUTOMATED AUDIT ENGINE STREAM</span>
+                      </div>
+                      <span className="text-[10px] text-lime-500 font-semibold animate-pulse">● ACTIVE PROCESS</span>
+                    </div>
+                    <div className="space-y-1.5 max-h-56 overflow-y-auto pr-2">
+                      {auditLogs.map((log, idx) => (
+                        <div key={idx} className="leading-relaxed">{log}</div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT COLUMN (Architecture Workflow + Audit Certificate / Registry) - 6 Cols */}
+              <div className="lg:col-span-6 space-y-6">
+                
+                {/* 4-STAGE PIPELINE WORKFLOW CARD */}
+                <div className="p-7 rounded-3xl bg-gradient-to-br from-[#1b2618] via-[#22301f] to-[#172015] text-white shadow-md border border-[#2d3e28] space-y-5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2 text-lime-400 font-bold text-xs">
+                      <Sparkles className="w-4 h-4" />
+                      <span className="uppercase tracking-wider">How Automated External Model Testing Works</span>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-lime-500/20 text-lime-300 border border-lime-400/30 text-[10px] font-mono">
+                      Zero-Disk Streaming
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="p-2.5 rounded-lg bg-[#273323] border border-[#3c4e35]">
-                      <div className="text-stone-400 font-semibold">W₁ Distance</div>
-                      <div className="text-sm font-bold text-lime-300 font-mono">{auditResultCard.w1}</div>
+                  <p className="text-xs text-stone-300 leading-relaxed">
+                    When you submit a Hugging Face model ID, the OncoShift execution harness connects to the HF Hub, instantiates PyTorch feature extractors, runs multi-modal distribution shift sweeps across baseline vs perturbation tensors (N=1,000), computes exact optimal transport (W₁, GW₂) and Brier score decomposition, and <strong className="text-lime-300 font-bold">automatically adds the newly audited model directly into our live system Leaderboard and Stress-Tester</strong>.
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="p-3.5 rounded-2xl bg-[#121910] border border-[#2c3d27] space-y-1">
+                      <div className="text-lime-400 font-bold font-mono text-[11px]">1. HF Hub Fetch</div>
+                      <p className="text-[11px] text-stone-400 leading-tight">Automated weight download &amp; tokenizer instantiation.</p>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[#273323] border border-[#3c4e35]">
-                      <div className="text-stone-400 font-semibold">Brier Reliability</div>
-                      <div className="text-sm font-bold text-amber-300 font-mono">{auditResultCard.brierRel}</div>
+                    <div className="p-3.5 rounded-2xl bg-[#121910] border border-[#2c3d27] space-y-1">
+                      <div className="text-lime-400 font-bold font-mono text-[11px]">2. Feature Extraction</div>
+                      <p className="text-[11px] text-stone-400 leading-tight">PyTorch latent embeddings across clean vs shift tensors.</p>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[#273323] border border-[#3c4e35]">
-                      <div className="text-stone-400 font-semibold">Net Benefit</div>
-                      <div className="text-sm font-bold text-sky-300 font-mono">{auditResultCard.netBenefit}</div>
+                    <div className="p-3.5 rounded-2xl bg-[#121910] border border-[#2c3d27] space-y-1">
+                      <div className="text-lime-400 font-bold font-mono text-[11px]">3. OT W₁/GW₂ Audit</div>
+                      <p className="text-[11px] text-stone-400 leading-tight">POT linear programming &amp; Murphy Brier decomposition.</p>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[#273323] border border-[#3c4e35]">
-                      <div className="text-stone-400 font-semibold">Attribution ρ</div>
-                      <div className="text-sm font-bold text-emerald-300 font-mono">{auditResultCard.rho}</div>
+                    <div className="p-3.5 rounded-2xl bg-[#121910] border border-[#2c3d27] space-y-1">
+                      <div className="text-lime-400 font-bold font-mono text-[11px]">4. Live Registration</div>
+                      <p className="text-[11px] text-stone-400 leading-tight">Instant dynamic injection into Leaderboard &amp; Stress-Tester.</p>
                     </div>
                   </div>
-
-                  <button
-                    onClick={downloadAuditReport}
-                    className="w-full bg-[#2a3826] hover:bg-[#34462e] text-stone-200 font-bold rounded-xl py-2.5 text-xs transition border border-[#3c4e35] flex items-center justify-center gap-2"
-                  >
-                    <Download className="w-4 h-4 text-lime-400" />
-                    Download Official JSON Audit Report
-                  </button>
                 </div>
-              )}
+
+                {/* DYNAMIC AUDIT CERTIFICATE OR PREVIEW */}
+                {auditResultCard ? (
+                  <div className="p-7 rounded-3xl bg-[#1c2619] text-white space-y-5 shadow-xl border border-[#374b30]">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[11px] font-bold text-lime-400 uppercase tracking-wider">Official Audit Certificate</span>
+                        <h4 className="text-xl font-extrabold text-white mt-0.5">{auditResultCard.modelId}</h4>
+                        <p className="text-[11px] text-stone-400 font-mono">Modality: {auditResultCard.modality} • Evaluated: Just now</p>
+                      </div>
+                      <span className={`px-3.5 py-1 text-xs font-extrabold rounded-full ${
+                        auditResultCard.status === 'PASS' 
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' 
+                          : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                      }`}>
+                        {auditResultCard.status === 'PASS' ? '✔ AUDIT PASSED' : '⚠ AUDIT WARNING'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                      <div className="p-3 rounded-2xl bg-[#263422] border border-[#3d5136]">
+                        <div className="text-stone-400 font-semibold text-[11px]">Wasserstein W₁</div>
+                        <div className="text-base font-bold text-lime-300 font-mono mt-0.5">{auditResultCard.w1}</div>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-[#263422] border border-[#3d5136]">
+                        <div className="text-stone-400 font-semibold text-[11px]">Brier Rel Error</div>
+                        <div className="text-base font-bold text-amber-300 font-mono mt-0.5">{auditResultCard.brierRel}</div>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-[#263422] border border-[#3d5136]">
+                        <div className="text-stone-400 font-semibold text-[11px]">Net Benefit</div>
+                        <div className="text-base font-bold text-sky-300 font-mono mt-0.5">{auditResultCard.netBenefit}</div>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-[#263422] border border-[#3d5136]">
+                        <div className="text-stone-400 font-semibold text-[11px]">Attribution &rho;</div>
+                        <div className="text-base font-bold text-emerald-300 font-mono mt-0.5">{auditResultCard.rho}</div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                      <button
+                        onClick={downloadAuditReport}
+                        className="w-full sm:flex-1 bg-[#2b3a27] hover:bg-[#354830] text-stone-200 font-bold rounded-xl py-3 text-xs transition border border-[#3d5136] flex items-center justify-center gap-2 shadow-sm"
+                      >
+                        <Download className="w-4 h-4 text-lime-400" />
+                        Download JSON Audit Report
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSelectedModelId(auditResultCard.modelId);
+                          setActiveTab('stresstester');
+                        }}
+                        className="w-full sm:flex-1 bg-lime-700 hover:bg-lime-600 text-white font-bold rounded-xl py-3 text-xs transition flex items-center justify-center gap-2 shadow-md"
+                      >
+                        <Activity className="w-4 h-4" />
+                        Stress-Test in Sandbox &rarr;
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  /* IDLE STATE: SUPPORTED FOUNDATION MODEL ARCHITECTURES */
+                  <div className="p-7 rounded-3xl bg-white border border-stone-200/90 shadow-md space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-sm font-bold text-stone-900 flex items-center gap-2 uppercase tracking-wide">
+                        <Layers className="w-4 h-4 text-lime-800" /> Supported Foundation Model Encoders
+                      </h4>
+                      <span className="text-[11px] font-bold text-stone-500 font-mono">10+ Backbones</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div className="p-3.5 rounded-2xl bg-[#f8f9f4] border border-stone-200 space-y-1">
+                        <div className="font-bold text-stone-900 flex items-center justify-between">
+                          <span>Vision Transformers (ViT)</span>
+                          <span className="text-[10px] font-mono bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded">Pathology</span>
+                        </div>
+                        <p className="text-[11px] text-stone-600">Virchow2, UNI, Prov-GigaPath, CONCH (ViT-Giant, ViT-H/14, DINOv2).</p>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-[#f8f9f4] border border-stone-200 space-y-1">
+                        <div className="font-bold text-stone-900 flex items-center justify-between">
+                          <span>Vision-Language Encoders</span>
+                          <span className="text-[10px] font-mono bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded">Radiology</span>
+                        </div>
+                        <p className="text-[11px] text-stone-600">UniMedVL, BiomedCLIP, MedSAM, LLaVA-Med (ResNet, Swin, ViT).</p>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-[#f8f9f4] border border-stone-200 space-y-1">
+                        <div className="font-bold text-stone-900 flex items-center justify-between">
+                          <span>Clinical EHR Transformers</span>
+                          <span className="text-[10px] font-mono bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded">EHR</span>
+                        </div>
+                        <p className="text-[11px] text-stone-600">Odyssey, CEHR-BERT (Longitudinal OMOP concept sequence transformers).</p>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-[#f8f9f4] border border-stone-200 space-y-1">
+                        <div className="font-bold text-stone-900 flex items-center justify-between">
+                          <span>Custom PyTorch Checkpoints</span>
+                          <span className="text-[10px] font-mono bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded">Universal</span>
+                        </div>
+                        <p className="text-[11px] text-stone-600">Safetensors / .pt state_dict with 768d, 1024d, or 1280d latent heads.</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              </div>
             </div>
+
           </div>
         )}
 
         {/* TAB 5: ENRICHED AUTHOR & ACKNOWLEDGMENTS PAGE (Cleaned up, no Citation box) */}
         {activeTab === 'author' && (
-          <div className="space-y-8 max-w-6xl mx-auto">
+          <div className="space-y-8 max-w-7xl mx-auto">
             <div>
               <h3 className="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
                 <User className="w-6 h-6 text-lime-800" /> Author & Acknowledgments Suite
