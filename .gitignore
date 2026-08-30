@@ -37,7 +37,11 @@ web_platform/*.log
 
 # Large Checkpoints (>100MB) & Large HDF5 Archives
 models/checkpoints/
-*.h5
-updated_dataset/*.h5
-*.log
+# OS metadata and logs
 .DS_Store
+*.log
+
+# Sensitive environment files containing tokens/keys
+.env
+.env.*
+oncoshift_sdk/.env
