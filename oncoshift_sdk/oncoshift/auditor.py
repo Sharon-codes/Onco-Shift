@@ -113,6 +113,11 @@ class OncoAuditor:
         pt30_idx = int(np.argmin(np.abs(dca_shift["thresholds"] - 0.30)))
         nb_at_30 = float(dca_shift["net_benefit_model"][pt30_idx])
         
+        # Modality-specific clinical decision threshold
+        pt = 0.10 if self.modality == "ehr" else 0.30
+        pt_idx = int(np.argmin(np.abs(dca_shift["thresholds"] - pt)))
+        nb_at_pt = float(dca_shift["net_benefit_model"][pt_idx])
+        
         conformal_gap = float(np.abs(np.mean(probs_shift >= 0.5) - np.mean(labels)))
         
         return {
@@ -125,5 +130,7 @@ class OncoAuditor:
             "brier_reliability": float(brier_shift["reliability"]),
             "brier_total": float(brier_shift["brier_total"]),
             "net_benefit_at_30": nb_at_30,
+            "net_benefit_at_pt": nb_at_pt,
+            "decision_threshold": pt,
             "conformal_coverage_gap": conformal_gap,
         }

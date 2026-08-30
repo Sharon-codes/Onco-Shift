@@ -20,7 +20,7 @@ from .shifts import (
     apply_ehr_shift,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "OncoAuditor",
     "compute_wasserstein_nd",
